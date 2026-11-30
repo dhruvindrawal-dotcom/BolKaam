@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BolKaam — Aap bolo, BolKaam sambhalega</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            navy: '#0F172A',
+            charcoal: '#1E293B',
+            paid: '#15803D',
+            pending: '#EA580C',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #0F172A;
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mic-pulse {
+      animation: micPulse 1.6s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.5); }
+      70% { box-shadow: 0 0 0 22px rgba(234, 88, 12, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0); }
+    }
+    .wave-bar {
+      animation: waveAnim 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes waveAnim {
+      from { transform: scaleY(0.3); }
+      to { transform: scaleY(1.2); }
+    }
+    .card-soft {
+      background: #FFFFFF;
+      border-radius: 1.25rem;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FAF8F5] text-[#0F172A]">
+  <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col bg-[#FAF8F5] relative shadow-xl sm:my-4 sm:rounded-3xl sm:overflow-hidden sm:border sm:border-slate-200">
+    <!-- Top Header -->
+    <header id="top-header" class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-[#0F172A] text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+          बो
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 id="header-biz-name" class="font-bold text-base text-[#0F172A] truncate">BolKaam</h1>
+            <span id="demo-badge" class="hidden text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">DEMO</span>
+          </div>
+          <p id="header-biz-loc" class="text-xs text-slate-500 truncate">Aap bolo, BolKaam sambhalega</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-tts-toggle" type="button" title="Awaaz On/Off" class="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition">
+          <i data-lucide="volume-2" class="w-5 h-5"></i>
+        </button>
+        <button id="btn-header-mic" type="button" title="Bolkar Batayein" class="p-2.5 rounded-xl bg-orange-600 text-white hover:bg-orange-700 active:scale-95 transition shadow-sm">
+          <i data-lucide="mic" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Voice Status & Confirmation Banner -->
+    <div id="voice-banner" class="hidden mx-4 mt-3 p-3.5 rounded-2xl bg-slate-900 text-white shadow-lg transition-all">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <div class="flex items-center gap-2">
+          <span id="voice-state-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <span id="voice-state-label" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Listening</span>
+        </div>
+        <button id="btn-close-banner" type="button" class="text-slate-400 hover:text-white text-xs px-2 py-0.5 rounded">Band Karein</button>
+      </div>
+      <p id="voice-transcript-text" class="text-sm font-medium text-white/95 leading-snug"></p>
+      <p id="voice-reply-text" class="text-xs text-amber-200 mt-1.5 leading-snug"></p>
+      <div id="voice-confirm-actions" class="hidden mt-3 flex gap-2">
+        <button id="btn-confirm-yes" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm active:scale-95 transition">Haan, sahi hai</button>
+        <button id="btn-confirm-no" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm active:scale-95 transition">Dobara batayein</button>
+      </div>
+      <div id="wizard-quick-actions" class="hidden mt-3 flex gap-2">
+        <button id="btn-wiz-more" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-semibold text-sm active:scale-95 transition">Ek item aur</button>
+        <button id="btn-wiz-done" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm active:scale-95 transition">Bas itna hi</button>
+      </div>
+    </div>
+
+    <!-- Main Screen Container -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-3 pb-28 space-y-4">
+      <!-- Dynamic views rendered here -->
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-2xl bg-[#0F172A] text-white text-sm font-medium shadow-xl text-center"></div>
+
+    <!-- Modal Overlay (for Customer Detail, Quick Payment, SMS Preview, etc.) -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-card" class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="modal-title" class="text-lg font-bold text-[#0F172A]"></h3>
+          <button id="modal-close" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="modal-body" class="space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-2 flex items-center justify-around">
+      <button data-nav="home" type="button" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-semibold">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span>Home</span>
+      </button>
+      <button data-nav="bills" type="button" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-semibold">
+        <i data-lucide="file-text" class="w-5 h-5"></i>
+        <span>Bills</span>
+      </button>
+      <button data-nav="customers" type="button" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-semibold">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span>Customers</span>
+      </button>
+      <button data-nav="reminders" type="button" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-semibold">
+        <i data-lucide="bell" class="w-5 h-5"></i>
+        <span>Reminders</span>
+      </button>
+      <button data-nav="more" type="button" class="nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-semibold">
+        <i data-lucide="grid" class="w-5 h-5"></i>
+        <span>More</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSISTENT STORAGE (IndexedDB + localStorage fallback)
+    // =========================================================================
+    const DB_NAME = 'BolKaamDB';
+    const DB_VERSION = 1;
+    const LS_KEY = 'bolkaam_state_v1';
+
+    function safeLSGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeLSSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function openIDB() {
+      return new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') return resolve(null);
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('app_state')) {
+              db.createObjectStore('app_state');
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function loadPersistedState() {
+      const db = await openIDB();
+      if (db) {
+        try {
+          const val = await new Promise((res) => {
+            const tx = db.transaction('app_state', 'readonly');
+            const store = tx.objectStore('app_state');
+            const req = store.get('root');
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => res(null);
+          });
+          if (val) return val;
+        } catch (e) {}
+      }
+      const raw = safeLSGet(LS_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return null;
+    }
+
+    async function persistState(stateObj) {
+      const snapshot = JSON.parse(JSON.stringify(stateObj));
+      safeLSSet(LS_KEY, JSON.stringify(snapshot));
+      const db = await openIDB();
+      if (db) {
+        try {
+          await new Promise((res) => {
+            const tx = db.transaction('app_state', 'readwrite');
+            tx.objectStore('app_state').put(snapshot, 'root');
+            tx.oncomplete = () => res();
+            tx.onerror = () => res();
+          });
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 2. PRE-INSTALLED 5 FUNCTIONAL TEMPLATES + TEMPLATE MANAGER
+    // =========================================================================
+    const DEFAULT_TEMPLATES = [
+      {
+        id: 'tpl_plumber',
+        order: 1,
+        name: 'Plumber',
+        hiName: 'Plumber (प्लंबर)',
+        icon: 'wrench',
+        isSystem: true,
+        fields: [
+          { key: 'customerName', label: 'Customer Name', required: true },
+          { key: 'customerPhone', label: 'Customer Phone', required: false },
+          { key: 'workDescription', label: 'Work Description', required: true },
+          { key: 'materialName', label: 'Material Name', required: false },
+          { key: 'quantity', label: 'Quantity', required: true },
+          { key: 'materialPrice', label: 'Material Price', required: true },
+          { key: 'labourCharges', label: 'Labour Charges', required: false },
+          { key: 'totalAmount', label: 'Total Amount', required: true },
+          { key: 'advanceReceived', label: 'Advance Received', required: false },
+          { key: 'remainingAmount', label: 'Remaining Amount', required: true },
+          { key: 'paymentStatus', label: 'Payment Status', required: true },
+          { key: 'reminderDate', label: 'Reminder Date', required: false },
+        ],
+        exampleItems: ['Pipe replacement', 'Tap repair', 'Sink installation', 'Washer replacement', 'Leakage repair', 'Labour charges']
+      },
+      {
+        id: 'tpl_electrician',
+        order: 2,
+        name: 'Electrician',
+        hiName: 'Electrician (इलेक्ट्रीशियन)',
+        icon: 'zap',
+        isSystem: true,
+        fields: [
+          { key: 'customerName', label: 'Customer Name', required: true },
+          { key: 'workDescription', label: 'Electrical Work Description', required: true },
+          { key: 'materialName', label: 'Item Name', required: true },
+          { key: 'quantity', label: 'Quantity', required: true },
+          { key: 'materialPrice', label: 'Unit Price', required: true },
+          { key: 'labourCharges', label: 'Labour Charges', required: false },
+          { key: 'totalAmount', label: 'Total', required: true },
+          { key: 'advanceReceived', label: 'Advance', required: false },
+          { key: 'remainingAmount', label: 'Remaining Payment', required: true },
+        ],
+        exampleItems: ['Switch replacement', 'Fan installation', 'Wiring', 'MCB replacement', 'Light installation']
+      },
+      {
+        id: 'tpl_tailor',
+        order: 3,
+        name: 'Tailor',
+        hiName: 'Tailor (दर्जी)',
+        icon: 'scissors',
+        isSystem: true,
+        fields: [
+          { key: 'customerName', label: 'Customer Name', required: true },
+          { key: 'materialName', label: 'Garment Name', required: true },
+          { key: 'workDescription', label: 'Stitching Type', required: true },
+          { key: 'quantity', label: 'Quantity', required: true },
+          { key: 'materialPrice', label: 'Stitching Price', required: true },
+          { key: 'labourCharges', label: 'Alteration Charges', required: false },
+          { key: 'totalAmount', label: 'Total', required: true },
+          { key: 'advanceReceived', label: 'Advance', required: false },
+          { key: 'remainingAmount', label: 'Remaining Amount', required: true },
+          { key: 'deliveryDate', label: 'Delivery Date', required: false },
+        ],
+        exampleItems: ['Kurta Pajama stitching', 'Blouse stitching', 'Pant alteration', 'Suit fitting', 'Shirt stitching']
+      },
+      {
+        id: 'tpl_hardware',
+        order: 4,
+        name: 'Hardware Shop',
+        hiName: 'Hardware Shop (हार्डवेयर)',
+        icon: 'hammer',
+        isSystem: true,
+        fields: [
+          { key: 'customerName', label: 'Customer Name', required: true },
+          { key: 'materialName', label: 'Product Name', required: true },
+          { key: 'quantity', label: 'Quantity', required: true },
+          { key: 'materialPrice', label: 'Unit Price', required: true },
+          { key: 'discount', label: 'Discount', required: false },
+          { key: 'totalAmount', label: 'Total', required: true },
+          { key: 'advanceReceived', label: 'Advance', required: false },
+          { key: 'remainingAmount', label: 'Remaining Amount', required: true },
+        ],
+        exampleItems: ['Pipes', 'Screws', 'Washers', 'Cement', 'Paint', 'Tools']
+      },
+      {
+        id: 'tpl_general',
+        order: 5,
+        name: 'General Business',
+        hiName: 'General Business (सामान्य)',
+        icon: 'briefcase',
+        isSystem: true,
+        fields: [
+          { key: 'customerName', label: 'Customer Name', required: true },
+          { key: 'materialName', label: 'Service or Product', required: true },
+          { key: 'quantity', label: 'Quantity', required: true },
+          { key: 'materialPrice', label: 'Price', required: true },
+          { key: 'labourCharges', label: 'Additional Charges', required: false },
+          { key: 'discount', label: 'Discount', required: false },
+          { key: 'totalAmount', label: 'Total', required: true },
+          { key: 'advanceReceived', label: 'Advance', required: false },
+          { key: 'remainingAmount', label: 'Remaining Balance', required: true },
+        ],
+        exampleItems: ['Service Charge', 'Repair Work', 'Product Sale', 'Maintenance']
+      }
+    ];
+
+    // =========================================================================
+    // 3. REALISTIC DEMO DATA GENERATOR (Rajesh Plumber, Rohini, Delhi)
+    // =========================================================================
+    function isoDateOffset(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function buildDemoState(skipOnboarding = true) {
+      const today = isoDateOffset(0);
+      const yesterday = isoDateOffset(-1);
+      const threeDaysAgo = isoDateOffset(-3);
+      const twoDaysLater = isoDateOffset(2);
+
+      return {
+        onboarded: skipOnboarding,
+        business: {
+          name: 'Rajesh Plumber',
+          ownerName: 'Rajesh',
+          category: 'plumber',
+          address: 'Rohini, Delhi',
+          phone: '9811001122',
+          language: 'hi-IN',
+          selectedTemplateId: 'tpl_plumber',
+          isDemo: true,
+        },
+        ttsEnabled: true,
+        templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
+        customers: [
+          { id: 'cust_verma', name: 'Verma ji', phone: '9876543210', smsOptOut: false, isDemo: true },
+          { id: 'cust_sharma', name: 'Sharma ji', phone: '9876543211', smsOptOut: false, isDemo: true },
+          { id: 'cust_gupta', name: 'Gupta ji', phone: '9876543212', smsOptOut: false, isDemo: true },
+          { id: 'cust_amit', name: 'Amit ji', phone: '9876543213', smsOptOut: false, isDemo: true },
+        ],
+        bills: [
+          {
+            id: 'bill_1',
+            invoiceNumber: 'BK-001',
+            customerId: 'cust_verma',
+            templateId: 'tpl_plumber',
+            workDescription: 'Kitchen tap repair & leakage fix',
+            items: [
+              { name: 'Kitchen tap replacement', quantity: 1, unitPrice: 350, totalPrice: 350, type: 'material' },
+              { name: 'Labour charges', quantity: 1, unitPrice: 200, totalPrice: 200, type: 'labour' },
+            ],
+            subtotal: 550, additionalCharges: 0, discount: 0, totalAmount: 550,
+            paidAmount: 300, remainingAmount: 250, status: 'partially_paid',
+            billDate: yesterday, dueDate: twoDaysLater, isDemo: true
+          },
+          {
+            id: 'bill_2',
+            invoiceNumber: 'BK-002',
+            customerId: 'cust_sharma',
+            templateId: 'tpl_plumber',
+            workDescription: 'Bathroom pipe fitting',
+            items: [
+              { name: 'CPVC Pipe 10ft', quantity: 2, unitPrice: 400, totalPrice: 800, type: 'material' },
+              { name: 'Labour charges', quantity: 1, unitPrice: 400, totalPrice: 400, type: 'labour' },
+            ],
+            subtotal: 1200, additionalCharges: 0, discount: 0, totalAmount: 1200,
+            paidAmount: 700, remainingAmount: 500, status: 'partially_paid',
+            billDate: threeDaysAgo, dueDate: today, isDemo: true
+          },
+          {
+            id: 'bill_3',
+            invoiceNumber: 'BK-003',
+            customerId: 'cust_gupta',
+            templateId: 'tpl_plumber',
+            workDescription: 'Washbasin mixer installation',
+            items: [
+              { name: 'Mixer installation', quantity: 1, unitPrice: 800, totalPrice: 800, type: 'labour' },
+            ],
+            subtotal: 800, additionalCharges: 0, discount: 0, totalAmount: 800,
+            paidAmount: 800, remainingAmount: 0, status: 'paid',
+            billDate: threeDaysAgo, dueDate: threeDaysAgo, isDemo: true
+          },
+          {
+            id: 'bill_4',
+            invoiceNumber: 'BK-004',
+            customerId: 'cust_amit',
+            templateId: 'tpl_plumber',
+            workDescription: 'Water tank motor valve repair',
+            items: [
+              { name: 'Brass check valve', quantity: 1, unitPrice: 950, totalPrice: 950, type: 'material' },
+              { name: 'Labour charges', quantity: 1, unitPrice: 550, totalPrice: 550, type: 'labour' },
+            ],
+            subtotal: 1500, additionalCharges: 0, discount: 0, totalAmount: 1500,
+            paidAmount: 1000, remainingAmount: 500, status: 'overdue',
+            billDate: isoDateOffset(-5), dueDate: yesterday, isDemo: true
+          }
+        ],
+        payments: [
+          { id: 'pay_1', customerId: 'cust_verma', billId: 'bill_1', amount: 300, mode: 'cash', date: yesterday, note: 'Advance received', isDemo: true },
+          { id: 'pay_2', customerId: 'cust_sharma', billId: 'bill_2', amount: 700, mode: 'upi', date: threeDaysAgo, note: 'Advance UPI', isDemo: true },
+          { id: 'pay_3', customerId: 'cust_gupta', billId: 'bill_3', amount: 800, mode: 'cash', date: threeDaysAgo, note: 'Full payment', isDemo: true },
+          { id: 'pay_4', customerId: 'cust_amit', billId: 'bill_4', amount: 1000, mode: 'upi', date: isoDateOffset(-5), note: 'Partial advance', isDemo: true },
+        ],
+        reminders: [
+          {
+            id: 'rem_1', customerId: 'cust_verma', billId: 'bill_1', pendingAmount: 250,
+            scheduledDate: twoDaysLater, status: 'upcoming', ownerApproved: false, provider: 'simulated',
+            message: 'Namaste Verma ji,\nRajesh Plumber ki taraf se yaad dilaya ja raha hai ki aapke ₹250 baaki hain.\nKripya suvidha anusar payment kar dein.\nDhanyavaad!',
+            isDemo: true
+          },
+          {
+            id: 'rem_2', customerId: 'cust_sharma', billId: 'bill_2', pendingAmount: 500,
+            scheduledDate: today, status: 'today', ownerApproved: true, provider: 'simulated',
+            message: 'Namaste Sharma ji,\nRajesh Plumber ki taraf se yaad dilaya ja raha hai ki aapke ₹500 baaki hain.\nKripya suvidha anusar payment kar dein.\nDhanyavaad!',
+            isDemo: true
+          },
+          {
+            id: 'rem_3', customerId: 'cust_amit', billId: 'bill_4', pendingAmount: 500,
+            scheduledDate: yesterday, status: 'overdue', ownerApproved: true, provider: 'simulated',
+            message: 'Namaste Amit ji,\nRajesh Plumber ki taraf se yaad dilaya ja raha hai ki aapke ₹500 baaki hain.\nKripya suvidha anusar payment kar dein.\nDhanyavaad!',
+            isDemo: true
+          }
+        ],
+        voiceLogs: [],
+      };
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & MODULAR SERVICES
+    // =========================================================================
+    let appState = buildDemoState(false);
+    let currentView = 'onboarding'; // onboarding | setup | templates | home | create-bill | bills | invoice-preview | customers | pending | payments | reminders | analytics | settings | more
+    let selectedBillId = null;
+    let draftBill = null;
+    let pendingAction = null;
+    let billWizard = null;
+    let profileWizard = null;
+    let lastInputUsedMic = false; // { type: 'CONFIRM_BILL' | 'CONFIRM_PAYMENT' | 'CONFIRM_REMINDER_UPDATE' | 'CONFIRM_REMINDER_CANCEL', payload: any }
+    let voiceState = 'idle'; // idle | listening | processing | speaking | awaiting_confirmation | success | error
+    let activeChart = null;
+    let activeChart2 = null;
+    let reminderFilter = 'all';
+    let speechRec = null;
+
+    // --- SpeechSynthesisService ---
+    const SpeechSynthesisService = {
+      speak(text, onDone) {
+        if (!appState.ttsEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+          if (onDone) onDone();
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'hi-IN';
+          u.rate = 0.96;
+          const voices = window.speechSynthesis.getVoices();
+          const hi = voices.find(v => v.lang.toLowerCase().includes('hi')) || voices.find(v => v.lang.toLowerCase().includes('en-in'));
+          if (hi) u.voice = hi;
+          u.onend = () => { if (onDone) onDone(); };
+          u.onerror = () => { if (onDone) onDone(); };
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          if (onDone) onDone();
+        }
+      },
+      stop() {
+        try { window.speechSynthesis?.cancel(); } catch (e) {}
+      }
+    };
+
+    // --- SpeechRecognitionService ---
+    const SpeechRecognitionService = {
+      isSupported() {
+        return typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+      },
+      start(onInterim, onFinal, onErr) {
+        if (!this.isSupported()) {
+          onErr('unsupported', 'Aapke browser mein voice recognition uplabdh nahi hai. Neeche likhkar ya quick buttons se command dein.');
+          return;
+        }
+        try {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          speechRec = new SR();
+          speechRec.lang = appState.business.language || 'hi-IN';
+          speechRec.interimResults = true;
+          speechRec.maxAlternatives = 1;
+          let finalText = '';
+          speechRec.onresult = (ev) => {
+            let interim = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const t = ev.results[i][0].transcript;
+              if (ev.results[i].isFinal) finalText += t + ' ';
+              else interim += t;
+            }
+            onInterim((finalText + interim).trim());
+            if (finalText.trim()) {
+              speechRec.stop();
+              onFinal(finalText.trim());
+            }
+          };
+          speechRec.onerror = (ev) => {
+            const msg = ev.error === 'not-allowed'
+              ? 'Microphone ki anumati nahi mili. Browser settings mein mic allow karein ya neeche likhkar command dein.'
+              : 'Awaaz saaf sunai nahi di. Dobara koshish karein ya neeche likhkar batayein.';
+            onErr(ev.error || 'error', msg);
+          };
+          speechRec.onend = () => {
+            if (voiceState === 'listening') {
+              setVoiceState('idle');
+            }
+          };
+          speechRec.start();
+        } catch (e) {
+          onErr('error', 'Microphone shuru nahi ho paya. Neeche text box se command dein.');
+        }
+      },
+      stop() {
+        try { speechRec?.stop(); } catch (e) {}
+      }
+    };
+
+    // --- Devanagari -> Hinglish Normalizer for Android hi-IN Web Speech API ---
+    const DEVA_WORD_MAP = {
+      'हाँ': 'haan', 'हां': 'haan', 'जी': 'ji', 'सही': 'sahi', 'है': 'hai', 'हैं': 'hain',
+      'ठीक': 'theek', 'नहीं': 'nahi', 'नही': 'nahi', 'गलत': 'galat', 'रुको': 'ruko', 'रद्द': 'cancel',
+      'कर': 'kar', 'करो': 'karo', 'दो': 'do', 'दें': 'dein', 'सेव': 'save', 'था': 'tha', 'थी': 'thi',
+      'आज': 'aaj', 'कल': 'kal', 'परसों': 'parso', 'परसो': 'parso', 'दिन': 'din', 'बाद': 'baad', 'आगे': 'aage',
+      'अगले': 'agle', 'सोमवार': 'monday', 'हफ्ते': 'hafte', 'महीने': 'mahine', 'इस': 'is',
+      'कितनी': 'kitni', 'कितने': 'kitne', 'कितना': 'kitna', 'कमाई': 'kamai', 'हुई': 'hui', 'हुए': 'hue',
+      'पैसे': 'paise', 'पैसा': 'paisa', 'आए': 'aaye', 'आये': 'aaye', 'मिला': 'mila', 'मिले': 'mile',
+      'रुपये': 'rupaye', 'रुपए': 'rupaye', 'रुपया': 'rupaye', '₹': 'rupaye ',
+      'किसका': 'kiska', 'किसको': 'kisko', 'किस': 'kis', 'सभी': 'sabhi', 'सबका': 'sabka', 'सबसे': 'sabse', 'ज्यादा': 'zyada',
+      'बाकी': 'baaki', 'बकाया': 'baaki', 'पेंडिंग': 'pending', 'पेमेंट': 'payment', 'हिसाब': 'hisaab', 'रिपोर्ट': 'report',
+      'दे': 'de', 'दिए': 'diye', 'दिया': 'diya', 'गया': 'gaya', 'गए': 'gaye', 'जमा': 'jama', 'एडवांस': 'advance', 'पूरा': 'poora',
+      'नया': 'naya', 'नई': 'nayi', 'बिल': 'bill', 'बिल्स': 'bills', 'बनाओ': 'banao', 'बनाएं': 'banao', 'बनाना': 'banana',
+      'के': 'ke', 'का': 'ka', 'की': 'ki', 'को': 'ko', 'ने': 'ne', 'से': 'se', 'में': 'mein', 'और': 'aur',
+      'घर': 'ghar', 'सिंक': 'sink', 'पाइप': 'pipe', 'बदला': 'badla', 'वॉशर': 'washer', 'वाशर': 'washer', 'टेप': 'tape', 'तपे': 'tape', 'प्लेट': 'plate', 'प्राइस': '', 'आईएस': '', 'रेट': 'rate',
+      'फैन': 'fan', 'स्विच': 'switch', 'लाइट': 'light', 'बल्ब': 'bulb', 'सॉकेट': 'socket', 'प्लग': 'plug',
+      'मोटर': 'motor', 'वाल्व': 'valve', 'पेंट': 'paint', 'सीमेंट': 'cement', 'स्क्रू': 'screw', 'बोल्ट': 'bolt',
+      'वायर': 'wire', 'केबल': 'cable', 'बोर्ड': 'board', 'शर्ट': 'shirt', 'पैंट': 'pant', 'कुर्ता': 'kurta',
+      'ब्लाउज': 'blouse', 'सूट': 'suit', 'मिक्सर': 'mixer', 'गीजर': 'geyser', 'टंकी': 'tank', 'टैंक': 'tank',
+      'सीट': 'seat', 'बटन': 'button', 'ग्लास': 'glass', 'शीशा': 'glass', 'ताला': 'lock', 'चाबी': 'key', 'हैंडल': 'handle',
+      'नल': 'tap', 'टैप': 'tap', 'लेबर': 'labour', 'मजदूरी': 'labour', 'रिपेयर': 'repair', 'काम': 'kaam',
+      'याद': 'yaad', 'दिलाओ': 'dilao', 'दिलाना': 'dilana', 'दिला': 'dila', 'रिमाइंडर': 'reminder', 'भेजना': 'bhejna',
+      'कस्टमर': 'customer', 'कस्टमर्स': 'customers', 'ग्राहक': 'customer', 'पुरानी': 'purani', 'हिस्ट्री': 'history',
+      'डैशबोर्ड': 'dashboard', 'होम': 'home', 'सेटिंग': 'settings', 'सेटिंग्स': 'settings', 'खोलो': 'kholo', 'दिखाओ': 'dikhao', 'बताओ': 'batao', 'सुनाओ': 'sunao',
+      'पहला': 'pehla', 'दूसरा': 'doosra', 'तीसरा': 'teesra', 'चौथा': 'chautha', 'पांचवा': 'paanchwa', 'पाँचवा': 'paanchwa', 'वाला': 'wala',
+      'अपना': 'apna', 'मुझे': 'mujhe', 'चाहिए': 'chahiye',
+      'बस': 'bas', 'इतना': 'itna', 'ही': 'hi', 'हो': 'ho', 'खत्म': 'khatam', 'आइटम': 'item', 'जोड़ना': 'jodna', 'जोड़ो': 'jodo', 'डन': 'done',
+      'वापस': 'wapas', 'पेज': 'page', 'पर': 'par', 'पे': 'pe', 'जाओ': 'jao', 'कैंसल': 'cancel', 'रद्द': 'cancel', 'सारे': 'saare', 'मेरी': 'meri', 'मेरा': 'mera', 'प्रोफाइल': 'profile', 'नाम': 'naam', 'बदलो': 'badlo', 'बदलना': 'badalna', 'दुकान': 'dukaan', 'बिजनेस': 'business', 'टेम्पलेट': 'template', 'हिस्ट्री': 'history', 'बिल्स': 'bills',
+      'एक': 'ek', 'तीन': 'teen', 'चार': 'char', 'पांच': 'paanch', 'पाँच': 'paanch', 'छह': 'chhe', 'सात': 'saat', 'आठ': 'aath', 'नौ': 'nau', 'दस': 'das',
+      'वर्मा': 'Verma', 'शर्मा': 'Sharma', 'गुप्ता': 'Gupta', 'अमित': 'Amit', 'राजेश': 'Rajesh', 'तिवारी': 'Tiwari', 'कुमार': 'Kumar', 'सिंह': 'Singh', 'राहुल': 'Rahul'
+    };
+
+    function normalizeVoiceText(raw) {
+      if (!raw) return '';
+      // Convert Devanagari digits to ASCII and separate ₹ symbol
+      let s = raw.replace(/[\u0966-\u096F]/g, d => String(d.charCodeAt(0) - 0x0966)).replace(/₹/g, ' rupaye ');
+      // Separate punctuation so word lookup works cleanly
+      s = s.replace(/।/g, '').replace(/([,?.!])/g, ' $1 ');
+      const tokens = s.split(/\s+/).filter(Boolean);
+      const mapped = tokens.map(tok => DEVA_WORD_MAP[tok] !== undefined ? DEVA_WORD_MAP[tok] : tok);
+      return mapped.join(' ').replace(/\s+([,?.!])/g, '$1').trim();
+    }
+
+
+    // --- Devanagari & Hinglish -> Clean English Transliteration & Item Formatter ---
+    const DEVA_IND_VOWELS = {
+      'अ':'a','आ':'a','इ':'i','ई':'i','उ':'u','ऊ':'u','ऋ':'ri','ए':'e','ऐ':'ai','ओ':'o','औ':'au'
+    };
+    const DEVA_MATRAS = {
+      'ा':'a','ि':'i','ी':'i','ु':'u','ू':'u','ृ':'ri','े':'e','ै':'ai','ो':'o','ौ':'au','ं':'n','ँ':'n','ः':'h','ॉ':'o','ॅ':'e'
+    };
+    const DEVA_CONS = {
+      'क':'k','ख':'kh','ग':'g','घ':'gh','ङ':'ng',
+      'च':'ch','छ':'chh','ज':'j','झ':'jh','ञ':'ny',
+      'ट':'t','ठ':'th','ड':'d','ढ':'dh','ण':'n',
+      'त':'t','थ':'th','द':'d','ध':'dh','न':'n',
+      'प':'p','फ':'ph','ब':'b','भ':'bh','म':'m',
+      'य':'y','र':'r','ल':'l','व':'v','श':'sh','ष':'sh','स':'s','ह':'h',
+      'क़':'q','ख़':'kh','ग़':'gh','ज़':'z','ड़':'d','ढ़':'dh','फ़':'f'
+    };
+
+    function transliterateDevaWord(word) {
+      if (!/[\u0900-\u097F]/.test(word)) return word;
+      let out = '';
+      const chars = Array.from(word);
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const next = chars[i + 1];
+        if (ch === '्' || ch === '़') continue;
+        if (DEVA_IND_VOWELS[ch]) {
+          out += DEVA_IND_VOWELS[ch];
+          continue;
+        }
+        if (DEVA_MATRAS[ch]) {
+          out += DEVA_MATRAS[ch];
+          continue;
+        }
+        let cons = DEVA_CONS[ch];
+        // Handle nukta combos like ज़, फ़, ड़
+        if (next === '़' && DEVA_CONS[ch + next]) {
+          cons = DEVA_CONS[ch + next];
+          i++;
+        }
+        if (cons) {
+          const after = chars[i + 1];
+          const isHalant = after === '्';
+          const hasMatra = after && DEVA_MATRAS[after];
+          const isLast = i === chars.length - 1;
+          out += cons;
+          if (!isHalant && !hasMatra && !isLast) {
+            out += 'a';
+          }
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    const EN_ITEM_PHRASES = [
+      [/\bsink\s*(?:ka|ke|ki)?\s*pipe\s*(?:badla|change|replace)\b/gi, 'Sink pipe replacement'],
+      [/\bpipe\s*(?:badla|change|replace)\b/gi, 'Pipe replacement'],
+      [/\bpipe\s*(?:lagaya|laga|fitting|install)\b/gi, 'Pipe installation'],
+      [/\btap\s*(?:badla|change|replace)\b/gi, 'Tap replacement'],
+      [/\btap\s*(?:repair|theek|thikh)\b/gi, 'Tap repair'],
+      [/\btap\s*(?:lagaya|laga|install)\b/gi, 'Tap installation'],
+      [/\bswitch\s*(?:badla|change|replace)\b/gi, 'Switch replacement'],
+      [/\bfan\s*(?:lagaya|laga|install)\b/gi, 'Fan installation'],
+      [/\bmcb\s*(?:badla|change|replace)\b/gi, 'MCB replacement'],
+      [/\bleakage\s*(?:theek|repair|fix)\b/gi, 'Leakage repair'],
+      [/\bbad[a]?la\b/gi, 'replacement'],
+      [/\blagaya\b/gi, 'installation'],
+      [/\blage\b/gi, 'used'],
+      [/\btheek\s*kiya\b/gi, 'repair'],
+      [/\bmajdoori\b/gi, 'Labour charges'],
+      [/\blabour\b/gi, 'Labour charges'],
+      [/\bkaam\b/gi, 'Work'],
+      [/\bbijli\b/gi, 'Electrical'],
+      [/\bpankha\b/gi, 'Fan'],
+      [/\bnal\b/gi, 'Tap'],
+      [/\b(?:ka|ke|ki)\b/gi, ''],
+      [/^(?:ek|1)\s+/i, ''],
+    ];
+
+    function toEnglishBillText(raw, isCustomerName = false) {
+      if (!raw) return '';
+      let s = normalizeVoiceText(raw);
+      // Transliterate any remaining Devanagari words to Latin/English
+      s = s.split(/\s+/).map(w => transliterateDevaWord(w)).join(' ').trim();
+      if (isCustomerName) {
+        s = s.replace(/\s+/g, ' ').trim();
+        return s.split(' ').map((w, idx) => {
+          if (idx > 0 && w.toLowerCase() === 'ji') return 'ji';
+          return w.charAt(0).toUpperCase() + w.slice(1);
+        }).join(' ');
+      }
+      for (const [rx, rep] of EN_ITEM_PHRASES) {
+        s = s.replace(rx, rep);
+      }
+      s = s.replace(/\s+/g, ' ').trim();
+      if (!s) return 'Service / Material';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    // --- AmountParser & DateParser ---
+    const HINDI_NUM_MAP = {
+      ek: 1, do: 2, teen: 3, char: 4, chaar: 4, paanch: 5, panch: 5, chhe: 6, saat: 7, aath: 8, nau: 9, das: 10,
+      bees: 20, pachees: 25, tees: 30, chalees: 40, pachaas: 50, sau: 100, dedh: 150, dhai: 250, hazaar: 1000, hajar: 1000
+    };
+
+    const AmountParser = {
+      parseRelativeDate(text) {
+        const t = text.toLowerCase();
+        const d = new Date();
+        if (/\bkal\b/.test(t)) { d.setDate(d.getDate() + 1); return { date: d.toISOString().slice(0, 10), label: 'Kal' }; }
+        if (/\bparso\b/.test(t)) { d.setDate(d.getDate() + 2); return { date: d.toISOString().slice(0, 10), label: 'Parso' }; }
+        const m = t.match(/(\d+|ek|do|teen|char|chaar|paanch|panch|saat|das)\s*din\s*(?:baad|aage)?/);
+        if (m) {
+          const n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : (HINDI_NUM_MAP[m[1]] || 1);
+          d.setDate(d.getDate() + n);
+          return { date: d.toISOString().slice(0, 10), label: `${n} din baad` };
+        }
+        if (/agle\s*(monday|somwar)/.test(t)) {
+          const diff = (1 + 7 - d.getDay()) % 7 || 7;
+          d.setDate(d.getDate() + diff);
+          return { date: d.toISOString().slice(0, 10), label: 'Agle Monday' };
+        }
+        return null;
+      },
+      parseNumberToken(str) {
+        if (!str) return null;
+        const cleaned = str.replace(/,/g, '').trim();
+        if (/^\d+(\.\d+)?$/.test(cleaned)) return parseFloat(cleaned);
+        return HINDI_NUM_MAP[cleaned.toLowerCase()] ?? null;
+      }
+    };
+
+    // --- PaymentCalculator (Deterministic) ---
+    const PaymentCalculator = {
+      compute(items, additionalCharges = 0, discount = 0, advanceReceived = 0) {
+        const subtotal = items.reduce((s, it) => s + Number(it.totalPrice || 0), 0);
+        const total = Math.max(0, subtotal + Number(additionalCharges || 0) - Number(discount || 0));
+        const paid = Math.max(0, Number(advanceReceived || 0));
+        const overpayment = paid > total ? paid - total : 0;
+        const remaining = Math.max(0, total - paid);
+        const status = remaining === 0 ? 'paid' : paid > 0 ? 'partially_paid' : 'unpaid';
+        return { subtotal, total, paid, remaining, overpayment, status };
+      }
+    };
+
+    // --- CustomerLedger ---
+    const CustomerLedger = {
+      normalize(name) {
+        return (name || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      },
+      findMatches(queryName) {
+        const q = this.normalize(normalizeVoiceText(queryName)).replace(/\b(ji|bhai|sahab|ka|ke|ki|ne|se)\b/g, '').trim();
+        if (!q) return [];
+        return appState.customers.filter(c => {
+          const cn = this.normalize(c.name);
+          return cn.includes(q) || q.includes(cn.replace(/\bji\b/g, '').trim());
+        });
+      },
+      getSummary(customerId) {
+        const cust = appState.customers.find(c => c.id === customerId);
+        const bills = appState.bills.filter(b => b.customerId === customerId);
+        const payments = appState.payments.filter(p => p.customerId === customerId);
+        const reminders = appState.reminders.filter(r => r.customerId === customerId);
+        const totalBilled = bills.reduce((s, b) => s + b.totalAmount, 0);
+        const totalReceived = bills.reduce((s, b) => s + b.paidAmount, 0);
+        const pendingAmount = bills.reduce((s, b) => s + b.remainingAmount, 0);
+        const hasOverdue = bills.some(b => b.status === 'overdue' && b.remainingAmount > 0);
+        const status = pendingAmount === 0 ? 'paid' : hasOverdue ? 'overdue' : 'partially_paid';
+        return { customer: cust, bills, payments, reminders, totalBilled, totalReceived, pendingAmount, status };
+      },
+      getAllSummaries() {
+        return appState.customers.map(c => this.getSummary(c.id));
+      }
+    };
+
+    // --- BillGenerator ---
+    const BillGenerator = {
+      nextInvoiceNumber() {
+        const nums = appState.bills.map(b => {
+          const m = (b.invoiceNumber || '').match(/BK-(\d+)/);
+          return m ? parseInt(m[1], 10) : 0;
+        });
+        const max = nums.length ? Math.max(...nums) : 0;
+        return `BK-${String(max + 1).padStart(3, '0')}`;
+      },
+      parseVoiceBill(transcript) {
+        const t = normalizeVoiceText(transcript).trim();
+        // Extract customer name
+        let customerName = '';
+        const nameMatch = t.match(/^([a-zA-Z\u0900-\u097F]+(?:\s+ji)?)\s+(?:ke\s+ghar|ka|ke|ki|ko|ne)\b/i);
+        if (nameMatch) {
+          customerName = nameMatch[1].trim();
+          if (!/\bji$/i.test(customerName)) customerName += ' ji';
+        }
+
+        // Extract advance / jama
+        let advance = 0;
+        const advMatch = t.match(/(\d[\d,]*)\s*(?:rupaye|rs\.?)?\s*(?:jama|advance|diye|mila)/i) || t.match(/(?:jama|advance)\s*(\d[\d,]*)/i);
+        if (advMatch) advance = parseFloat(advMatch[1].replace(/,/g, ''));
+
+        // Extract reminder date
+        const rem = AmountParser.parseRelativeDate(t);
+
+        // Strip advance, baaki, and reminder clauses before extracting items
+        let bodyPart = t
+          .replace(/(\d[\d,]*)\s*(?:rupaye|rs\.?|₹)?\s*(?:jama|advance|diye|mila)/gi, '')
+          .replace(/(?:jama|advance)\s*(\d[\d,]*)\s*(?:rupaye|rs\.?|₹)?/gi, '')
+          .replace(/\bbaaki\s*(\d[\d,]*)\s*(?:rupaye|rs\.?|₹)?/gi, '')
+          .replace(/(?:kal|parso|agle\s*\w+|(?:\d+|ek|do|teen|char|chaar|paanch|saat|das)\s*din\s*baad)\s*(?:yaad|reminder).*$/gi, '');
+        const cleanedBody = bodyPart.replace(/^([a-zA-Z\u0900-\u097F]+(?:\s+ji)?)\s+(?:ke\s+ghar|ka|ke|ki|ko)\s+/i, '').trim();
+        const items = [];
+        const priceRegex = /(?:rupaye|rs\.?)\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:rupaye|rs\.?)/gi;
+        let matches = [...cleanedBody.matchAll(priceRegex)];
+        if (matches.length === 0) {
+          // Fallback: match bare numbers if user omitted 'rupaye'
+          matches = [...cleanedBody.matchAll(/(\d[\d,]*)/g)];
+        }
+        let lastIdx = 0;
+        for (const m of matches) {
+          const rawAmt = m[1] || m[2] || m[0];
+          const amount = parseFloat(rawAmt.replace(/,/g, ''));
+          let desc = cleanedBody.slice(lastIdx, m.index)
+            .replace(/^[,\s]+|[,\s]+$/g, '')
+            .replace(/^(?:aur|and)\s+/i, '')
+            .replace(/\s+(?:aur|and|ke|ka|ki)$/i, '')
+            .trim();
+          lastIdx = m.index + m[0].length;
+          let qty = 1;
+          let unitPrice = amount;
+          const qtyMatch = desc.match(/^(ek|do|teen|char|chaar|paanch|\d+)\s+(.+)/i);
+          if (qtyMatch) {
+            const qVal = AmountParser.parseNumberToken(qtyMatch[1]);
+            if (qVal && qVal > 1) {
+              qty = qVal;
+              unitPrice = Math.round((amount / qty) * 100) / 100;
+            }
+          }
+          desc = toEnglishBillText(desc, false);
+          items.push({ name: desc, quantity: qty, unitPrice, totalPrice: amount, type: /labour|majdoori/i.test(desc) ? 'labour' : 'material', isTotalForQty: qty > 1 });
+        }
+
+        const calc = PaymentCalculator.compute(items, 0, 0, advance);
+        return {
+          customerName: customerName ? toEnglishBillText(customerName, true) : '',
+          workDescription: items.map(i => i.name).join(', ') || 'Service Work',
+          items,
+          additionalCharges: 0,
+          discount: 0,
+          advanceReceived: advance,
+          subtotal: calc.subtotal,
+          totalAmount: calc.total,
+          remainingAmount: calc.remaining,
+          status: calc.status,
+          reminderDate: rem ? rem.date : null,
+          reminderLabel: rem ? rem.label : null,
+        };
+      }
+    };
+
+    // --- ReminderScheduler & SMSService ---
+    const SMSService = {
+      buildPreview(customerName, pendingAmount) {
+        return `Namaste ${customerName},\n${appState.business.name} ki taraf se yaad dilaya ja raha hai ki aapke ₹${pendingAmount} baaki hain.\nKripya suvidha anusar payment kar dein.\nDhanyavaad!`;
+      },
+      sendSimulated(reminderId, simulateFail = false) {
+        const rem = appState.reminders.find(r => r.id === reminderId);
+        if (!rem) return { ok: false, error: 'Reminder nahi mila.' };
+        if (!rem.ownerApproved) return { ok: false, error: 'Bhejne se pehle Owner Approval zaroori hai.' };
+        const cust = appState.customers.find(c => c.id === rem.customerId);
+        if (cust?.smsOptOut) return { ok: false, error: 'Customer ne SMS opt-out kiya hua hai.' };
+        if (!cust?.phone) return { ok: false, error: 'Customer ka phone number missing hai.' };
+        if (simulateFail) {
+          rem.status = 'failed';
+          rem.failReason = 'Simulated gateway timeout';
+          persistState(appState);
+          return { ok: false, error: 'Simulated SMS delivery failed.' };
+        }
+        rem.status = 'sent';
+        rem.sentAt = new Date().toISOString();
+        rem.provider = 'simulated';
+        persistState(appState);
+        return { ok: true };
+      }
+    };
+
+    const ReminderScheduler = {
+      schedule(customerId, billId, pendingAmount, scheduledDate) {
+        if (!scheduledDate || pendingAmount <= 0) return null;
+        // Avoid duplicate active reminder for same bill & date
+        const dup = appState.reminders.find(r => r.billId === billId && r.scheduledDate === scheduledDate && !['cancelled', 'sent'].includes(r.status));
+        if (dup) return dup;
+        const cust = appState.customers.find(c => c.id === customerId);
+        const today = isoDateOffset(0);
+        const status = scheduledDate < today ? 'overdue' : scheduledDate === today ? 'today' : 'upcoming';
+        const rem = {
+          id: 'rem_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          customerId,
+          billId,
+          pendingAmount,
+          scheduledDate,
+          status,
+          ownerApproved: false,
+          provider: 'simulated',
+          message: SMSService.buildPreview(cust?.name || 'Customer', pendingAmount),
+          isDemo: false
+        };
+        appState.reminders.unshift(rem);
+        return rem;
+      },
+      cancelForBill(billId) {
+        appState.reminders.forEach(r => {
+          if (r.billId === billId && !['sent', 'cancelled'].includes(r.status)) {
+            r.status = 'cancelled';
+          }
+        });
+      }
+    };
+
+    // --- AnalyticsService ---
+    const AnalyticsService = {
+      getMetrics() {
+        const today = isoDateOffset(0);
+        const monthPrefix = today.slice(0, 7);
+        const todayBilling = appState.bills.filter(b => b.billDate === today).reduce((s, b) => s + b.totalAmount, 0);
+        const todayReceived = appState.payments.filter(p => (p.date || '').slice(0, 10) === today).reduce((s, p) => s + p.amount, 0);
+        const totalPending = appState.bills.reduce((s, b) => s + b.remainingAmount, 0);
+        const totalCustomers = appState.customers.length;
+        const completedJobs = appState.bills.filter(b => b.status === 'paid').length;
+        const pendingInvoices = appState.bills.filter(b => b.remainingAmount > 0).length;
+        const monthlyRevenue = appState.bills.filter(b => (b.billDate || '').startsWith(monthPrefix)).reduce((s, b) => s + b.totalAmount, 0);
+        const monthlyCollections = appState.payments.filter(p => (p.date || '').startsWith(monthPrefix)).reduce((s, p) => s + p.amount, 0);
+        const pendingCustomers = CustomerLedger.getAllSummaries().filter(s => s.pendingAmount > 0).sort((a, b) => b.pendingAmount - a.pendingAmount);
+        return { todayBilling, todayReceived, totalPending, totalCustomers, completedJobs, pendingInvoices, monthlyRevenue, monthlyCollections, pendingCustomers };
+      }
+    };
+
+    // =========================================================================
+    // 5. VOICE ASSISTANT & INTENT ORCHESTRATOR
+    // =========================================================================
+    function setVoiceState(newState, transcript = '', reply = '', showConfirm = false) {
+      voiceState = newState;
+      const banner = document.getElementById('voice-banner');
+      const dot = document.getElementById('voice-state-dot');
+      const lbl = document.getElementById('voice-state-label');
+      const tEl = document.getElementById('voice-transcript-text');
+      const rEl = document.getElementById('voice-reply-text');
+      const cEl = document.getElementById('voice-confirm-actions');
+
+      if (newState === 'idle' && !transcript && !reply) {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+      }
+
+      const labels = {
+        idle: ['Taiyar', 'bg-slate-400'],
+        listening: ['Sun raha hoon...', 'bg-orange-500 animate-ping'],
+        processing: ['Hisaab kar raha hoon...', 'bg-amber-400'],
+        speaking: ['BolKaam bol raha hai', 'bg-emerald-400'],
+        awaiting_confirmation: ['Confirmation chahiye', 'bg-amber-400'],
+        success: ['Ho gaya!', 'bg-emerald-500'],
+        error: ['Samajh nahi aaya', 'bg-red-500'],
+      };
+      const [lText, dotClass] = labels[newState] || labels.idle;
+      lbl.textContent = lText;
+      dot.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
+      if (transcript) tEl.textContent = `"${transcript}"`;
+      else tEl.textContent = '';
+      rEl.textContent = reply || '';
+      if (showConfirm) cEl.classList.remove('hidden');
+      else cEl.classList.add('hidden');
+      const wEl = document.getElementById('wizard-quick-actions');
+      if (wEl) {
+        if (billWizard && billWizard.step === 'ASK_MORE_ITEMS') wEl.classList.remove('hidden');
+        else wEl.classList.add('hidden');
+      }
+
+      // Update dashboard mic UI if on home
+      const micBtn = document.getElementById('home-mic-btn');
+      const wave = document.getElementById('home-waveform');
+      if (micBtn && wave) {
+        if (newState === 'listening') {
+          micBtn.classList.add('mic-pulse', 'bg-orange-600');
+          micBtn.classList.remove('bg-[#0F172A]');
+          wave.classList.remove('hidden');
+        } else {
+          micBtn.classList.remove('mic-pulse', 'bg-orange-600');
+          micBtn.classList.add('bg-[#0F172A]');
+          wave.classList.add('hidden');
+        }
+      }
+    }
+
+    function speakAndLog(replyText, transcript = '', intent = 'INFO', showConfirm = false) {
+      if (transcript) {
+        appState.voiceLogs.unshift({ id: 'vlog_' + Date.now(), transcript, intent, reply: replyText, at: new Date().toISOString() });
+        if (appState.voiceLogs.length > 50) appState.voiceLogs.pop();
+        persistState(appState);
+      }
+      setVoiceState(showConfirm ? 'awaiting_confirmation' : 'speaking', transcript, replyText, showConfirm);
+      SpeechSynthesisService.speak(replyText, () => {
+        if (!showConfirm && voiceState === 'speaking') {
+          setVoiceState('success', transcript, replyText, false);
+        }
+      });
+    }
+
+
+    function askWizardQuestion(questionText, transcript, intent) {
+      if (transcript) {
+        appState.voiceLogs.unshift({ id: 'vlog_' + Date.now(), transcript, intent, reply: questionText, at: new Date().toISOString() });
+        if (appState.voiceLogs.length > 50) appState.voiceLogs.pop();
+        persistState(appState);
+      }
+      setVoiceState('speaking', transcript, questionText, false);
+      SpeechSynthesisService.speak(questionText, () => {
+        if ((billWizard || profileWizard) && lastInputUsedMic && SpeechRecognitionService.isSupported()) {
+          setVoiceState('listening', '', questionText + ' (Boliye...)');
+          SpeechRecognitionService.start(
+            (interim) => setVoiceState('listening', interim, questionText),
+            (final) => handleVoiceCommand(final),
+            (code, msg) => setVoiceState('error', '', msg)
+          );
+        } else if (billWizard || profileWizard) {
+          setVoiceState('awaiting_confirmation', transcript, questionText, false);
+        }
+      });
+    }
+
+    function parseSingleOrMultiItems(text) {
+      const cleaned = text
+        .replace(/^(?:ek\s+item\s+aur|aur\s+item)\s*/i, '')
+        .trim();
+      const priceRegex = /(?:rupaye|rs\.?)\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:rupaye|rs\.?)/gi;
+      let matches = [...cleaned.matchAll(priceRegex)];
+      if (matches.length === 0) {
+        matches = [...cleaned.matchAll(/(\d[\d,]*)/g)];
+      }
+      const items = [];
+      let lastIdx = 0;
+      for (const m of matches) {
+        const rawAmt = m[1] || m[2] || m[0];
+        const amount = parseFloat(rawAmt.replace(/,/g, ''));
+        let desc = cleaned.slice(lastIdx, m.index)
+          .replace(/^[,\s]+|[,\s]+$/g, '')
+          .replace(/^(?:aur|and)\s+/i, '')
+          .replace(/\s+(?:aur|and|ke|ka|ki)$/i, '')
+          .trim();
+        lastIdx = m.index + m[0].length;
+        let qty = 1;
+        let unitPrice = amount;
+        const qtyMatch = desc.match(/^(ek|do|teen|char|chaar|paanch|\d+)\s+(.+)/i);
+        if (qtyMatch) {
+          const qVal = AmountParser.parseNumberToken(qtyMatch[1]);
+          if (qVal && qVal > 1) {
+            qty = qVal;
+            unitPrice = Math.round((amount / qty) * 100) / 100;
+          }
+        }
+        desc = toEnglishBillText(desc, false);
+        items.push({ name: desc, quantity: qty, unitPrice, totalPrice: amount, type: /labour|majdoori/i.test(desc) ? 'labour' : 'material', isTotalForQty: qty > 1 });
+      }
+      return items;
+    }
+
+    function handleVoiceCommand(rawTranscript) {
+      const displayT = (rawTranscript || '').trim();
+      if (!displayT) return;
+      const t = normalizeVoiceText(displayT);
+      const lower = t.toLowerCase();
+      setVoiceState('processing', displayT, 'Ek minute, hisaab kar raha hoon...');
+
+      // -1. Global Escape / Cancel / Full-App Voice Navigation (ALWAYS takes priority over active wizards)
+      if (/^(?:wapas\s*(?:home|dashboard)?\s*(?:pe|par)?\s*jao|home\s*(?:page)?\s*(?:pe|par)?\s*(?:jao|kholo)|dashboard\s*(?:kholo|pe jao)|back\s*jao|go\s*home)$/i.test(lower)) {
+        billWizard = null;
+      profileWizard = null;
+        profileWizard = null;
+        pendingAction = null;
+        navigate('home');
+        speakAndLog('Theek hai, home page par wapas aa gaye hain.', displayT, 'NAVIGATE');
+        return;
+      }
+      if (/^(?:cancel|cancel\s*karo|band\s*karo|ruko|chhodo|wapas\s*jao)$/i.test(lower)) {
+        const hadWizard = !!(billWizard || profileWizard || pendingAction);
+        billWizard = null;
+        profileWizard = null;
+        pendingAction = null;
+        if (hadWizard) {
+          navigate('home');
+          speakAndLog('Theek hai, cancel kar diya aur home par aa gaye hain.', displayT, 'CANCEL_ACTION');
+        } else {
+          navigate('home');
+          speakAndLog('Home page khol diya hai.', displayT, 'NAVIGATE');
+        }
+        return;
+      }
+      if (/(?:saare|sabhi|all)\s*bills?\s*(?:dikhao|kholo|batao)|^bills?\s*(?:dikhao|kholo)$/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        navigate('bills');
+        speakAndLog(`Sabhi ${appState.bills.length} bills dikha raha hoon.`, displayT, 'NAVIGATE');
+        return;
+      }
+      if (/(?:saare|sabhi)?\s*customers?\s*(?:dikhao|kholo|list)/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        navigate('customers');
+        speakAndLog(`Sabhi ${appState.customers.length} customers dikha raha hoon.`, displayT, 'NAVIGATE');
+        return;
+      }
+      if (/pending\s*(?:payment|payments|paisa)?\s*(?:kholo|dikhao)/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        const m = AnalyticsService.getMetrics();
+        navigate('pending');
+        speakAndLog(`Pending payments khol diye hain. Kul ${m.totalPending} rupaye baaki hain.`, displayT, 'NAVIGATE');
+        return;
+      }
+      if (/payment\s*history\s*(?:dikhao|kholo)|purane\s*payments?\s*(?:dikhao|kholo)/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        navigate('payments');
+        speakAndLog('Payment history khol di hai.', displayT, 'NAVIGATE');
+        return;
+      }
+      if (/reminders?\s*(?:dikhao|kholo)/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        navigate('reminders');
+        speakAndLog('Reminders screen khol di hai.', displayT, 'NAVIGATE');
+        return;
+      }
+      if (/templates?\s*(?:dikhao|kholo|badlo)/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        navigate('templates');
+        speakAndLog('Bill templates khol diye hain.', displayT, 'NAVIGATE');
+        return;
+      }
+      if (/settings?\s*(?:kholo|dikhao)/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        navigate('settings');
+        speakAndLog('Settings khol di hai.', displayT, 'NAVIGATE');
+        return;
+      }
+      if (/(?:meri|mera|business)?\s*profile\s*(?:kholo|dikhao)/i.test(lower) && !/naam/i.test(lower)) {
+        billWizard = null; profileWizard = null;
+        navigate('setup');
+        speakAndLog(`Aapki business profile khol di hai. Abhi naam ${appState.business.name} hai.`, displayT, 'NAVIGATE');
+        return;
+      }
+      if (/(?:profile\s*(?:me|mein)?\s*naam\s*(?:badlo|badalna|change)|(?:dukaan|business)\s*ka\s*naam\s*(?:badlo|badalna|change))/i.test(lower)) {
+        billWizard = null;
+        const inlineMatch = t.match(/(?:naam)\s+(.+?)\s+(?:kar\s*do|rakh\s*do|set\s*karo)$/i);
+        if (inlineMatch && inlineMatch[1] && !/^(badlo|badalna|change)$/i.test(inlineMatch[1].trim())) {
+          appState.business.name = inlineMatch[1].trim();
+          persistState(appState);
+          navigate('setup');
+          speakAndLog(`Business ka naam ${appState.business.name} save ho gaya hai.`, displayT, 'UPDATE_PROFILE');
+          return;
+        }
+        profileWizard = { step: 'ASK_BIZ_NAME' };
+        navigate('setup');
+        askWizardQuestion('Aapki dukaan ya business ka naya naam kya rakhna hai?', displayT, 'UPDATE_PROFILE');
+        return;
+      }
+      if (profileWizard && profileWizard.step === 'ASK_BIZ_NAME') {
+        const newBizName = t.replace(/\b(naya|naam|business|dukaan|rakhna|hai|kar do)\b/gi, '').trim();
+        if (!newBizName) {
+          askWizardQuestion('Naya naam samajh nahi aaya. Kripya dobara batayein?', displayT, 'UPDATE_PROFILE');
+          return;
+        }
+        appState.business.name = newBizName;
+        profileWizard = null;
+        persistState(appState);
+        navigate('setup');
+        speakAndLog(`Business ka naam ${appState.business.name} save ho gaya hai.`, displayT, 'UPDATE_PROFILE');
+        return;
+      }
+
+      // 0. Handle Guided Step-by-Step Bill Wizard
+      if (billWizard) {
+        if (/^(cancel|band karo|ruko|chhodo)$/i.test(lower)) {
+          billWizard = null;
+          draftBill = null;
+          speakAndLog('Bill banana band kar diya hai.', displayT, 'CANCEL_BILL');
+          render();
+          return;
+        }
+        if (billWizard.step === 'ASK_CUSTOMER') {
+          const cname = t.replace(/\b(customer|ka|naam|name|hai|mera)\b/gi, '').trim();
+          if (!cname) {
+            askWizardQuestion('Customer ka naam samajh nahi aaya. Dobara batayein?', displayT, 'WIZARD_CUSTOMER');
+            return;
+          }
+          draftBill.customerName = toEnglishBillText(cname, true);
+          billWizard.step = 'ASK_ITEM';
+          render();
+          askWizardQuestion('Item 1 aur uska amount batayein?', displayT, 'WIZARD_CUSTOMER');
+          return;
+        }
+        if (billWizard.step === 'ASK_ITEM') {
+          const newItems = parseSingleOrMultiItems(t);
+          if (!newItems.length) {
+            askWizardQuestion('Amount samajh nahi aaya. Item aur kitne rupaye, dobara batayein?', displayT, 'WIZARD_ITEM');
+            return;
+          }
+          draftBill.items.push(...newItems);
+          const calc = PaymentCalculator.compute(draftBill.items, 0, 0, draftBill.advanceReceived);
+          draftBill.subtotal = calc.subtotal;
+          draftBill.totalAmount = calc.total;
+          draftBill.remainingAmount = calc.remaining;
+          billWizard.step = 'ASK_MORE_ITEMS';
+          render();
+          askWizardQuestion('Aur item jodna hai ya bas itna hi?', displayT, 'WIZARD_ITEM');
+          return;
+        }
+        if (billWizard.step === 'ASK_MORE_ITEMS') {
+          if (/(?:\bbas\b|itna\s*hi|\bnahi\b|\bno\b|ho\s*gaya|\bdone\b|\bfinish\b|khatam|बस|इतना\s*ही|नहीं|हो\s*गया)/i.test(lower)) {
+            billWizard.step = 'ASK_PAYMENT';
+            const sub = PaymentCalculator.compute(draftBill.items, 0, 0, 0).subtotal;
+            render();
+            askWizardQuestion(`Kul ${sub} rupaye hue. Kitna payment mila hai?`, displayT, 'WIZARD_ASK_PAYMENT');
+            return;
+          }
+          const directItems = parseSingleOrMultiItems(t);
+          if (directItems.length > 0) {
+            draftBill.items.push(...directItems);
+            const calc = PaymentCalculator.compute(draftBill.items, 0, 0, draftBill.advanceReceived);
+            draftBill.subtotal = calc.subtotal;
+            draftBill.totalAmount = calc.total;
+            draftBill.remainingAmount = calc.remaining;
+            render();
+            askWizardQuestion('Aur item jodna hai ya bas itna hi?', displayT, 'WIZARD_ITEM');
+            return;
+          }
+          if (/\b(aur|haan|ha|yes|ek item|jodna|add)\b/i.test(lower)) {
+            billWizard.step = 'ASK_ITEM';
+            askWizardQuestion(`Item ${draftBill.items.length + 1} aur uska amount batayein?`, displayT, 'WIZARD_MORE');
+            return;
+          }
+          askWizardQuestion('Kripya batayein — aur item jodna hai ya bas itna hi?', displayT, 'WIZARD_MORE');
+          return;
+        }
+        if (billWizard.step === 'ASK_PAYMENT') {
+          let amt = null;
+          if (/\b(kuch nahi|zero|abhi nahi|baaki)\b/i.test(lower)) {
+            amt = 0;
+          } else if (/\b(poora|pura|full|sab)\b/i.test(lower)) {
+            amt = PaymentCalculator.compute(draftBill.items, 0, 0, 0).subtotal;
+          } else {
+            const m = lower.match(/(\d[\d,]*)/);
+            if (m) amt = parseFloat(m[1].replace(/,/g, ''));
+          }
+          if (amt === null || isNaN(amt)) {
+            askWizardQuestion('Kitne rupaye mile? Number mein batayein, ya zero bolein.', displayT, 'WIZARD_ASK_PAYMENT');
+            return;
+          }
+          draftBill.advanceReceived = amt;
+          const calc = PaymentCalculator.compute(draftBill.items, 0, 0, amt);
+          draftBill.subtotal = calc.subtotal;
+          draftBill.totalAmount = calc.total;
+          draftBill.remainingAmount = calc.remaining;
+          draftBill.status = calc.status;
+          billWizard = null;
+          pendingAction = { type: 'CONFIRM_BILL', payload: draftBill };
+          render();
+          speakAndLog(`${draftBill.customerName} ka bill taiyar hai. Kul ${draftBill.totalAmount} rupaye hue, ${draftBill.advanceReceived} rupaye jama ho gaye, aur ${draftBill.remainingAmount} rupaye baaki hain. Sahi hai?`, displayT, 'CREATE_BILL', true);
+          return;
+        }
+      }
+
+      // 1. Handle awaiting confirmation responses first
+      if (pendingAction) {
+        if (/^(haan|ha|yes|sahi hai|theek hai|ok|save|kar do)/i.test(lower)) {
+          executePendingAction();
+          return;
+        }
+        if (/^(nahi|no|cancel|ruko|galat)/i.test(lower) && !/(nahi,|tha|badal|advance|reminder)/i.test(lower)) {
+          pendingAction = null;
+          speakAndLog('Theek hai, radd kar diya. Dobara batayein.', t, 'CANCEL_ACTION');
+          render();
+          return;
+        }
+        // Voice correction on draft bill
+        if (pendingAction.type === 'CONFIRM_BILL' && draftBill) {
+          let updated = false;
+          const advCorr = lower.match(/(?:advance|jama).*?(\d[\d,]*)\s*(?:tha|hai|kar)?/i);
+          if (advCorr) {
+            // If user said "Advance 300 nahi, 350 tha", take the last number
+            const nums = lower.match(/\d[\d,]*/g);
+            if (nums && nums.length) {
+              draftBill.advanceReceived = parseFloat(nums[nums.length - 1].replace(/,/g, ''));
+              updated = true;
+            }
+          }
+          const remCorr = AmountParser.parseRelativeDate(lower);
+          if (/reminder|yaad/.test(lower) && remCorr) {
+            draftBill.reminderDate = remCorr.date;
+            draftBill.reminderLabel = remCorr.label;
+            updated = true;
+          }
+          if (updated) {
+            const calc = PaymentCalculator.compute(draftBill.items, draftBill.additionalCharges, draftBill.discount, draftBill.advanceReceived);
+            draftBill.subtotal = calc.subtotal;
+            draftBill.totalAmount = calc.total;
+            draftBill.remainingAmount = calc.remaining;
+            draftBill.status = calc.status;
+            const remMsg = draftBill.reminderLabel ? ` ${draftBill.reminderLabel} reminder bhejna hai.` : '';
+            const msg = `${draftBill.customerName} ka bill update ho gaya. Kul ${draftBill.totalAmount} rupaye, ${draftBill.advanceReceived} rupaye jama, aur ${draftBill.remainingAmount} rupaye baaki hain.${remMsg} Sahi hai?`;
+            render();
+            speakAndLog(msg, t, 'UPDATE_BILL', true);
+            return;
+          }
+        }
+      }
+
+      // 2. Onboarding / Business setup / Template selection commands
+      if (currentView === 'templates' || /(pehla|doosra|teesra|chautha|paanchwa)\s*wala/i.test(lower)) {
+        const map = { pehla: 0, doosra: 1, teesra: 2, chautha: 3, paanchwa: 4 };
+        for (const [word, idx] of Object.entries(map)) {
+          if (lower.includes(word)) {
+            const tpl = appState.templates[idx];
+            if (tpl) {
+              appState.business.selectedTemplateId = tpl.id;
+              persistState(appState);
+              speakAndLog(`${tpl.name} template select ho gaya hai.`, t, 'SELECT_TEMPLATE');
+              render();
+              return;
+            }
+          }
+        }
+      }
+
+      if (/(apna banao|mujhe .* chahiye)/i.test(lower)) {
+        const colsPart = lower.replace(/mujhe|apna banao|chahiye/gi, '').trim();
+        const cols = colsPart.split(/,| aur /i).map(s => s.trim()).filter(Boolean);
+        if (cols.length >= 2) {
+          const newTpl = {
+            id: 'tpl_custom_' + Date.now(),
+            order: appState.templates.length + 1,
+            name: 'Custom Template',
+            hiName: 'Apna Template',
+            icon: 'sparkles',
+            isSystem: false,
+            fields: cols.map((c, i) => ({ key: 'custom_' + i, label: c.charAt(0).toUpperCase() + c.slice(1), required: i === 0 })),
+            exampleItems: []
+          };
+          appState.templates.push(newTpl);
+          appState.business.selectedTemplateId = newTpl.id;
+          persistState(appState);
+          navigate('templates');
+          speakAndLog(`Aapka custom template save ho gaya hai, jisme ${cols.join(', ')} shamil hain.`, t, 'CREATE_CUSTOM_TEMPLATE');
+          return;
+        }
+      }
+
+      // 3. Navigation commands
+      if (/dashboard\s*kholo|home\s*kholo/i.test(lower)) { navigate('home'); speakAndLog('Dashboard khol diya hai.', t, 'NAVIGATE'); return; }
+      if (/^(?:naya bill banao|naya bill banana hai|bill banana hai|i want to make a bill|make a bill|create bill|naya bill)$/i.test(lower)) { startBlankBill(); draftBill.items = []; billWizard = { step: 'ASK_CUSTOMER' }; navigate('create-bill'); askWizardQuestion('Customer ka naam kya hai?', displayT, 'WIZARD_START'); return; }
+      if (/customers?\s*(dikhao|kholo)/i.test(lower)) { navigate('customers'); speakAndLog('Customer ledger khol diya hai.', t, 'NAVIGATE'); return; }
+      if (/pending payment\s*(kholo|dikhao)/i.test(lower)) { navigate('pending'); speakAndLog('Pending payments dikha raha hoon.', t, 'NAVIGATE'); return; }
+      if (/reminder\s*(dikhao|kholo)/i.test(lower)) { navigate('reminders'); speakAndLog('Reminders screen khol di hai.', t, 'NAVIGATE'); return; }
+      if (/settings?\s*(kholo|dikhao)/i.test(lower)) { navigate('settings'); speakAndLog('Settings khol di hai.', t, 'NAVIGATE'); return; }
+      if (/aaj ka report|is hafte ka hisaab|kitni kamai|kitne paise aaye|is mahine kitna payment|kitne customers ka paisa baaki|kis customer se sabse zyada/i.test(lower)) {
+        const m = AnalyticsService.getMetrics();
+        if (/aaj ka report|kitni kamai|kitne paise aaye/i.test(lower)) {
+          navigate('analytics');
+          speakAndLog(`Aaj ki total billing ${m.todayBilling} rupaye hai, aur aaj ${m.todayReceived} rupaye payment aaya hai. Kul ${m.totalPending} rupaye baaki hain.`, t, 'SHOW_REPORT');
+          return;
+        }
+        if (/is mahine/i.test(lower)) {
+          navigate('analytics');
+          speakAndLog(`Is mahine total ${m.monthlyRevenue} rupaye ki billing hui hai aur ${m.monthlyCollections} rupaye payment mila hai.`, t, 'SHOW_REPORT');
+          return;
+        }
+        if (/sabse zyada/i.test(lower)) {
+          const top = m.pendingCustomers[0];
+          const reply = top
+            ? `Sabse zyada ${top.customer.name} ke ${top.pendingAmount} rupaye baaki hain.`
+            : 'Abhi kisi customer ka koi payment baaki nahi hai.';
+          navigate('pending');
+          speakAndLog(reply, t, 'LIST_PENDING_PAYMENTS');
+          return;
+        }
+        if (/kitne customers/i.test(lower)) {
+          navigate('pending');
+          speakAndLog(`Abhi ${m.pendingCustomers.length} customers ka kul ${m.totalPending} rupaye baaki hai.`, t, 'SHOW_REPORT');
+          return;
+        }
+        navigate('analytics');
+        speakAndLog(`Kul billing ${m.monthlyRevenue} rupaye aur pending ${m.totalPending} rupaye hai.`, t, 'SHOW_REPORT');
+        return;
+      }
+
+      // 4. List all pending payments
+      if (/(kiska kitna baaki|sabhi pending|sabse zyada kiska.*pending)/i.test(lower)) {
+        const pendingList = CustomerLedger.getAllSummaries().filter(s => s.pendingAmount > 0);
+        navigate('pending');
+        if (!pendingList.length) {
+          speakAndLog('Abhi kisi bhi customer ka koi payment baaki nahi hai.', t, 'LIST_PENDING_PAYMENTS');
+          return;
+        }
+        const parts = pendingList.map(s => `${s.customer.name} ke ${s.pendingAmount} rupaye`);
+        const joined = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' aur ' + parts[parts.length - 1] : parts[0];
+        speakAndLog(`${joined} baaki hain.`, t, 'LIST_PENDING_PAYMENTS');
+        return;
+      }
+
+      // 5. Customer history query
+      if (/(purani bills|history)/i.test(lower)) {
+        const matches = CustomerLedger.findMatches(lower.replace(/purani bills|dikhao|ki|ke|ka|history/gi, ''));
+        if (matches.length === 1) {
+          const sum = CustomerLedger.getSummary(matches[0].id);
+          navigate('customers');
+          openCustomerModal(matches[0].id);
+          speakAndLog(`${matches[0].name} ke kul ${sum.bills.length} bills hain, aur ${sum.pendingAmount} rupaye baaki hain.`, t, 'SHOW_CUSTOMER_HISTORY');
+          return;
+        }
+      }
+
+      // 6. Check specific customer balance
+      if (/(kitna baaki|baaki hai)/i.test(lower) && !/(rupaye.*jama|ke ghar)/i.test(lower)) {
+        const namePart = lower.replace(/ka|ke|ki|kitna|baaki|hai|\?/gi, '').trim();
+        const matches = CustomerLedger.findMatches(namePart);
+        if (matches.length === 1) {
+          const sum = CustomerLedger.getSummary(matches[0].id);
+          const msg = sum.pendingAmount === 0
+            ? `${matches[0].name} ka koi payment baaki nahi hai.`
+            : `${matches[0].name} ke ${sum.pendingAmount} rupaye baaki hain.`;
+          speakAndLog(msg, t, 'CHECK_BALANCE');
+          return;
+        } else if (matches.length > 1) {
+          speakAndLog(`Ek se zyada customer mile: ${matches.map(m => m.name).join(', ')}. Kiska hisaab dekhna hai?`, t, 'CHECK_BALANCE');
+          return;
+        } else {
+          speakAndLog('Maaf kijiye, yeh customer ledger mein nahi mila. Kripya naam dobara batayein.', t, 'CHECK_BALANCE');
+          return;
+        }
+      }
+
+      // 7. Record payment command ("Verma ji ne 250 rupaye de diye" / "Gupta ji ka poora payment mil gaya")
+      if (/(de diye|diye|mil gaya|jama kiya)/i.test(lower) && !/(ke ghar|pipe|washer|fan|switch|tap)/i.test(lower)) {
+        const namePart = lower.split(/\b(ne|ka|ke|ki)\b/i)[0].trim();
+        const matches = CustomerLedger.findMatches(namePart);
+        if (matches.length === 0) {
+          speakAndLog('Maaf kijiye, customer ka naam samajh nahi aaya. Dobara batayenge?', t, 'RECORD_PAYMENT');
+          return;
+        }
+        if (matches.length > 1) {
+          speakAndLog(`Kaunse customer ki baat kar rahe hain: ${matches.map(m => m.name).join(' ya ')}?`, t, 'RECORD_PAYMENT');
+          return;
+        }
+        const cust = matches[0];
+        const sum = CustomerLedger.getSummary(cust.id);
+        if (sum.pendingAmount <= 0) {
+          speakAndLog(`${cust.name} ka pehle se koi payment baaki nahi hai.`, t, 'RECORD_PAYMENT');
+          return;
+        }
+        let amt = null;
+        if (/poora|pura|full/i.test(lower)) {
+          amt = sum.pendingAmount;
+        } else {
+          const m = lower.match(/(\d[\d,]*)/);
+          if (m) amt = parseFloat(m[1].replace(/,/g, ''));
+        }
+        if (!amt || amt <= 0) {
+          setVoiceState('error', displayT, 'Maaf kijiye, amount samajh nahi aaya. Dobara batayenge?');
+          SpeechSynthesisService.speak('Maaf kijiye, amount samajh nahi aaya. Dobara batayenge?');
+          return;
+        }
+        pendingAction = { type: 'CONFIRM_PAYMENT', payload: { customerId: cust.id, customerName: cust.name, amount: amt, pendingBefore: sum.pendingAmount } };
+        const after = Math.max(0, sum.pendingAmount - amt);
+        const overNote = amt > sum.pendingAmount ? ` (₹${amt - sum.pendingAmount} extra advance hoga)` : '';
+        speakAndLog(`${cust.name} ka ${amt} rupaye ka payment record karein? Iske baad ${after} rupaye baaki rahenge.${overNote} Sahi hai?`, t, 'RECORD_PAYMENT', true);
+        return;
+      }
+
+      // 8. Reminder reschedule or cancel
+      if (/reminder.*cancel|cancel kar do/i.test(lower)) {
+        const matches = CustomerLedger.findMatches(lower.split(/\b(ka|ke|ki)\b/i)[0]);
+        if (matches.length === 1) {
+          const rem = appState.reminders.find(r => r.customerId === matches[0].id && !['sent', 'cancelled'].includes(r.status));
+          if (!rem) { speakAndLog(`${matches[0].name} ka koi active reminder nahi hai.`, t, 'CANCEL_REMINDER'); return; }
+          pendingAction = { type: 'CONFIRM_REMINDER_CANCEL', payload: { reminderId: rem.id, customerName: matches[0].name } };
+          speakAndLog(`${matches[0].name} ka ₹${rem.pendingAmount} wala reminder cancel kar dein?`, t, 'CANCEL_REMINDER', true);
+          return;
+        }
+      }
+      if (/reminder.*aage|yaad dilana/i.test(lower) && !/(ke ghar|rupaye)/i.test(lower)) {
+        const matches = CustomerLedger.findMatches(lower.split(/\b(ka|ke|ki)\b/i)[0]);
+        if (matches.length === 1) {
+          const rem = appState.reminders.find(r => r.customerId === matches[0].id && !['sent', 'cancelled'].includes(r.status));
+          const rel = AmountParser.parseRelativeDate(lower) || { date: isoDateOffset(1), label: '1 din aage' };
+          if (rem) {
+            pendingAction = { type: 'CONFIRM_REMINDER_UPDATE', payload: { reminderId: rem.id, newDate: rel.date, customerName: matches[0].name } };
+            speakAndLog(`${matches[0].name} ka reminder ${rel.date} ko shift kar dein?`, t, 'SCHEDULE_REMINDER', true);
+            return;
+          }
+        }
+      }
+
+      // 9. Voice-to-Bill creation!
+      if (/(rupaye|rs|jama|baaki|pipe|washer|tap|sink|switch|fan|bill)/i.test(lower)) {
+        const parsed = BillGenerator.parseVoiceBill(t);
+        if (!parsed.customerName || parsed.items.length === 0 || parsed.totalAmount <= 0) {
+          setVoiceState('error', displayT, 'Maaf kijiye, customer ka naam ya amount saaf samajh nahi aaya. Dobara batayenge?');
+          SpeechSynthesisService.speak('Maaf kijiye, customer ka naam ya amount saaf samajh nahi aaya. Dobara batayenge?');
+          return;
+        }
+        draftBill = parsed;
+        pendingAction = { type: 'CONFIRM_BILL', payload: parsed };
+        navigate('create-bill');
+        const remPart = parsed.reminderLabel ? ` ${parsed.reminderLabel} reminder bhejna hai.` : '';
+        const confirmPrompt = `${parsed.customerName} ka bill taiyar hai. Kul ${parsed.totalAmount} rupaye hue, ${parsed.advanceReceived} rupaye jama ho gaye, aur ${parsed.remainingAmount} rupaye baaki hain.${remPart} Sahi hai?`;
+        speakAndLog(confirmPrompt, t, 'CREATE_BILL', true);
+        return;
+      }
+
+      setVoiceState('error', displayT, 'Maaf kijiye, main samajh nahi paaya. Aap bill banane, payment likhne ya balance poochhne ke liye bol sakte hain.');
+      SpeechSynthesisService.speak('Maaf kijiye, main samajh nahi paaya. Dobara batayenge?');
+    }
+
+    function executePendingAction() {
+      if (!pendingAction) return;
+      const act = pendingAction;
+      pendingAction = null;
+
+      if (act.type === 'CONFIRM_BILL' && draftBill) {
+        saveDraftBillToDB(draftBill);
+        const savedName = draftBill.customerName;
+        draftBill = null;
+        navigate('invoice-preview');
+        speakAndLog(`${savedName} ka bill save ho gaya hai.`, '', 'CONFIRM_BILL', false);
+        showToast('Bill save ho gaya!');
+        return;
+      }
+
+      if (act.type === 'CONFIRM_PAYMENT') {
+        const { customerId, customerName, amount } = act.payload;
+        recordPaymentInDB(customerId, amount, 'cash', 'Voice recorded payment');
+        const updatedSum = CustomerLedger.getSummary(customerId);
+        const msg = updatedSum.pendingAmount === 0
+          ? `${customerName} ka ${amount} rupaye ka payment mil gaya. Ab unka koi baaki nahi hai.`
+          : `${customerName} ka ${amount} rupaye ka payment mil gaya. Ab ${updatedSum.pendingAmount} rupaye baaki hain.`;
+        speakAndLog(msg, '', 'RECORD_PAYMENT', false);
+        showToast('Payment record ho gaya!');
+        render();
+        return;
+      }
+
+      if (act.type === 'CONFIRM_REMINDER_CANCEL') {
+        const rem = appState.reminders.find(r => r.id === act.payload.reminderId);
+        if (rem) rem.status = 'cancelled';
+        persistState(appState);
+        speakAndLog(`${act.payload.customerName} ka reminder cancel kar diya hai.`, '', 'CANCEL_REMINDER', false);
+        render();
+        return;
+      }
+
+      if (act.type === 'CONFIRM_REMINDER_UPDATE') {
+        const rem = appState.reminders.find(r => r.id === act.payload.reminderId);
+        if (rem) {
+          rem.scheduledDate = act.payload.newDate;
+          const today = isoDateOffset(0);
+          rem.status = rem.scheduledDate === today ? 'today' : rem.scheduledDate < today ? 'overdue' : 'upcoming';
+        }
+        persistState(appState);
+        speakAndLog(`${act.payload.customerName} ka reminder update ho gaya.`, '', 'SCHEDULE_REMINDER', false);
+        render();
+        return;
+      }
+    }
+
+    // =========================================================================
+    // 6. DATABASE MUTATIONS (Bills, Customers, Payments, Reminders)
+    // =========================================================================
+    function getOrCreateCustomer(name, phone = '') {
+      const matches = CustomerLedger.findMatches(name);
+      if (matches.length > 0) return matches[0];
+      const newCust = {
+        id: 'cust_' + Date.now(),
+        name: name.trim(),
+        phone: phone.trim(),
+        smsOptOut: false,
+        isDemo: false
+      };
+      appState.customers.unshift(newCust);
+      return newCust;
+    }
+
+    function saveDraftBillToDB(draft) {
+      draft.customerName = toEnglishBillText(draft.customerName, true);
+      draft.items = draft.items.map(it => ({ ...it, name: toEnglishBillText(it.name, false) }));
+      const cust = getOrCreateCustomer(draft.customerName, draft.customerPhone || '');
+      const calc = PaymentCalculator.compute(draft.items, draft.additionalCharges, draft.discount, draft.advanceReceived);
+      const today = isoDateOffset(0);
+      const billId = 'bill_' + Date.now();
+      const invNum = BillGenerator.nextInvoiceNumber();
+
+      const newBill = {
+        id: billId,
+        invoiceNumber: invNum,
+        customerId: cust.id,
+        templateId: appState.business.selectedTemplateId,
+        workDescription: draft.workDescription || draft.items.map(i => i.name).join(', '),
+        items: draft.items,
+        subtotal: calc.subtotal,
+        additionalCharges: Number(draft.additionalCharges || 0),
+        discount: Number(draft.discount || 0),
+        totalAmount: calc.total,
+        paidAmount: calc.paid,
+        remainingAmount: calc.remaining,
+        status: calc.status,
+        billDate: today,
+        dueDate: draft.reminderDate || isoDateOffset(3),
+        isDemo: false
+      };
+      appState.bills.unshift(newBill);
+
+      if (calc.paid > 0) {
+        appState.payments.unshift({
+          id: 'pay_' + Date.now(),
+          customerId: cust.id,
+          billId: billId,
+          amount: calc.paid,
+          mode: 'cash',
+          date: today,
+          note: 'Advance on invoice ' + invNum,
+          isDemo: false
+        });
+      }
+
+      if (draft.reminderDate && calc.remaining > 0) {
+        ReminderScheduler.schedule(cust.id, billId, calc.remaining, draft.reminderDate);
+      }
+
+      selectedBillId = billId;
+      persistState(appState);
+      return newBill;
+    }
+
+    function recordPaymentInDB(customerId, amount, mode = 'cash', note = 'Payment received') {
+      let remainingPay = Number(amount);
+      const today = isoDateOffset(0);
+      // Apply to oldest unpaid/partially paid bills first (or newest if same)
+      const openBills = appState.bills
+        .filter(b => b.customerId === customerId && b.remainingAmount > 0)
+        .sort((a, b) => (a.billDate > b.billDate ? 1 : -1));
+
+      for (const bill of openBills) {
+        if (remainingPay <= 0) break;
+        const apply = Math.min(remainingPay, bill.remainingAmount);
+        bill.paidAmount += apply;
+        bill.remainingAmount -= apply;
+        remainingPay -= apply;
+        bill.status = bill.remainingAmount === 0 ? 'paid' : 'partially_paid';
+
+        appState.payments.unshift({
+          id: 'pay_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          customerId,
+          billId: bill.id,
+          amount: apply,
+          mode,
+          date: today,
+          note: `${note} (${bill.invoiceNumber})`,
+          isDemo: false
+        });
+
+        if (bill.remainingAmount === 0) {
+          ReminderScheduler.cancelForBill(bill.id);
+        } else {
+          // Update pending amount on active reminders for this bill
+          appState.reminders.forEach(r => {
+            if (r.billId === bill.id && !['sent', 'cancelled'].includes(r.status)) {
+              r.pendingAmount = bill.remainingAmount;
+              const c = appState.customers.find(x => x.id === customerId);
+              r.message = SMSService.buildPreview(c?.name || 'Customer', bill.remainingAmount);
+            }
+          });
+        }
+      }
+      persistState(appState);
+    }
+
+    // =========================================================================
+    // 7. UI HELPERS & NAVIGATION
+    // =========================================================================
+    function navigate(view) {
+      currentView = view;
+      render();
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    function startMicFlow() {
+      lastInputUsedMic = true;
+      SpeechSynthesisService.stop();
+      setVoiceState('listening', '', 'Ji, boliye...');
+      SpeechSynthesisService.speak('Ji, boliye.', () => {
+        SpeechRecognitionService.start(
+          (interim) => setVoiceState('listening', interim, 'Sun raha hoon...'),
+          (final) => handleVoiceCommand(final),
+          (code, msg) => setVoiceState('error', '', msg)
+        );
+      });
+    }
+
+    function startBlankBill() {
+      draftBill = {
+        customerName: '',
+        customerPhone: '',
+        workDescription: '',
+        items: [{ name: '', quantity: 1, unitPrice: 0, totalPrice: 0, type: 'material' }],
+        additionalCharges: 0,
+        discount: 0,
+        advanceReceived: 0,
+        subtotal: 0,
+        totalAmount: 0,
+        remainingAmount: 0,
+        status: 'unpaid',
+        reminderDate: isoDateOffset(3),
+        reminderLabel: '3 din baad'
+      };
+    }
+
+    function getActiveTemplate() {
+      return appState.templates.find(t => t.id === appState.business.selectedTemplateId) || appState.templates[0];
+    }
+
+    // =========================================================================
+    // 8. SCREEN RENDERERS (All 12 Screens)
+    // =========================================================================
+    function render() {
+      const main = document.getElementById('main-content');
+      const header = document.getElementById('top-header');
+      const nav = document.getElementById('bottom-nav');
+
+      document.getElementById('header-biz-name').textContent = appState.business.name || 'BolKaam';
+      document.getElementById('header-biz-loc').textContent = appState.business.address || 'Aap bolo, BolKaam sambhalega';
+      const demoBadge = document.getElementById('demo-badge');
+      if (appState.business.isDemo) demoBadge.classList.remove('hidden');
+      else demoBadge.classList.add('hidden');
+
+      // Update TTS icon
+      const ttsBtn = document.getElementById('btn-tts-toggle');
+      ttsBtn.innerHTML = `<i data-lucide="${appState.ttsEnabled ? 'volume-2' : 'volume-x'}" class="w-5 h-5"></i>`;
+
+      if (currentView === 'onboarding') {
+        header.classList.add('hidden');
+        nav.classList.add('hidden');
+      } else {
+        header.classList.remove('hidden');
+        nav.classList.remove('hidden');
+      }
+
+      // Highlight bottom nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        const active = (target === currentView) || (target === 'bills' && (currentView === 'create-bill' || currentView === 'invoice-preview')) || (target === 'more' && ['analytics', 'settings', 'templates', 'setup', 'pending', 'payments'].includes(currentView));
+        btn.className = `nav-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${active ? 'text-orange-600 bg-orange-50' : 'text-slate-500 hover:text-slate-800'}`;
+      });
+
+      switch (currentView) {
+        case 'onboarding': main.innerHTML = renderOnboarding(); break;
+        case 'setup': main.innerHTML = renderSetup(); break;
+        case 'templates': main.innerHTML = renderTemplates(); break;
+        case 'home': main.innerHTML = renderHome(); break;
+        case 'create-bill': main.innerHTML = renderCreateBill(); break;
+        case 'bills': main.innerHTML = renderBillsList(); break;
+        case 'invoice-preview': main.innerHTML = renderInvoicePreview(); break;
+        case 'customers': main.innerHTML = renderCustomers(); break;
+        case 'pending': main.innerHTML = renderPending(); break;
+        case 'payments': main.innerHTML = renderPayments(); break;
+        case 'reminders': main.innerHTML = renderReminders(); break;
+        case 'analytics': main.innerHTML = renderAnalytics(); break;
+        case 'settings': main.innerHTML = renderSettings(); break;
+        case 'more': main.innerHTML = renderMore(); break;
+        default: main.innerHTML = renderHome();
+      }
+
+      if (window.lucide) lucide.createIcons();
+      bindDynamicEvents();
+      if (currentView === 'analytics') renderAnalyticsCharts();
+    }
+
+    // --- Screen 1: Welcome & Onboarding ---
+    function renderOnboarding() {
+      return `
+        <div class="min-h-[88vh] flex flex-col justify-between py-6">
+          <div class="text-center space-y-4 pt-6">
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-[#0F172A] text-white flex items-center justify-center text-3xl font-extrabold shadow-lg">
+              बो
+            </div>
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold tracking-wide uppercase">Voice-First Business Assistant</span>
+              <h1 class="text-2xl font-extrabold text-[#0F172A] mt-3 leading-tight">Namaste! BolKaam mein aapka swagat hai.</h1>
+              <p class="text-base text-slate-600 mt-2">Ab apna hisaab rakhiye sirf bolkar.</p>
+            </div>
+          </div>
+
+          <div class="card-soft p-5 space-y-3 my-4">
+            <p class="text-sm font-semibold text-slate-700">Aapka business kya hai? (Tap ya bolkar chunein)</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${DEFAULT_TEMPLATES.map(t => `
+                <button type="button" data-onboard-cat="${t.id}" class="p-3 rounded-2xl border ${appState.business.selectedTemplateId === t.id ? 'border-orange-500 bg-orange-50 text-orange-900' : 'border-slate-200 bg-white text-slate-700'} text-left font-semibold text-sm flex items-center gap-2 active:scale-95 transition">
+                  <i data-lucide="${t.icon}" class="w-4 h-4 text-orange-600 shrink-0"></i>
+                  <span class="truncate">${t.name}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <button id="btn-onboard-start" type="button" class="w-full py-4 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-lg shadow-lg active:scale-95 transition">
+              Shuru Karein
+            </button>
+            <button id="btn-onboard-demo" type="button" class="w-full py-3.5 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-semibold text-sm active:scale-95 transition">
+              Seedha Demo Dekhein (Rajesh Plumber)
+            </button>
+            <p class="text-center text-xs text-slate-500">"Aap kaam sambhaliye, hisaab BolKaam sambhalega."</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 2: Business Setup ---
+    function renderSetup() {
+      const b = appState.business;
+      return `
+        <div class="space-y-4">
+          <div class="card-soft p-5 space-y-4">
+            <div>
+              <h2 class="text-xl font-bold text-[#0F172A]">Business Profile</h2>
+              <p class="text-sm text-slate-600 mt-0.5">Aapki dukaan ya business ka naam kya hai?</p>
+            </div>
+            <form id="setup-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Business Name</label>
+                <input id="inp-biz-name" type="text" value="${b.name}" placeholder="e.g. Rajesh Plumber" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" required />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Owner Name</label>
+                <input id="inp-owner-name" type="text" value="${b.ownerName}" placeholder="e.g. Rajesh" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500" required />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                <select id="inp-biz-cat" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-medium bg-white">
+                  <option value="plumber" ${b.category==='plumber'?'selected':''}>Plumber</option>
+                  <option value="electrician" ${b.category==='electrician'?'selected':''}>Electrician</option>
+                  <option value="tailor" ${b.category==='tailor'?'selected':''}>Tailor</option>
+                  <option value="hardware" ${b.category==='hardware'?'selected':''}>Hardware Shop</option>
+                  <option value="general" ${b.category==='general'?'selected':''}>General Business</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Address / Location</label>
+                <input id="inp-biz-addr" type="text" value="${b.address}" placeholder="e.g. Rohini, Delhi" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+                <input id="inp-biz-phone" type="tel" value="${b.phone}" placeholder="98XXXXXXXX" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-medium" />
+              </div>
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-base active:scale-95 transition">
+                Save Karein & Aage Badhein
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 3: Bill Template Selection ---
+    function renderTemplates() {
+      const selectedId = appState.business.selectedTemplateId;
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-[#0F172A]">Bill Templates</h2>
+              <p class="text-xs text-slate-500">Ek baar chunein — har bill mein yahi use hoga</p>
+            </div>
+            <button id="btn-read-templates" type="button" class="px-3 py-2 rounded-xl bg-orange-100 text-orange-800 text-xs font-bold flex items-center gap-1.5 active:scale-95">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> Sunayein
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${appState.templates.map((tpl, idx) => {
+              const isSel = tpl.id === selectedId;
+              return `
+                <div class="card-soft p-4 ${isSel ? 'ring-2 ring-orange-500 bg-orange-50/40' : ''}">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-10 h-10 rounded-xl ${isSel ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-700'} flex items-center justify-center font-bold">
+                        ${idx + 1}
+                      </div>
+                      <div>
+                        <h3 class="font-bold text-base text-[#0F172A]">${tpl.hiName || tpl.name}</h3>
+                        <p class="text-xs text-slate-500">${tpl.fields.length} fields • ${tpl.isSystem ? 'Pre-installed' : 'Custom'}</p>
+                      </div>
+                    </div>
+                    <button type="button" data-select-tpl="${tpl.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold ${isSel ? 'bg-emerald-600 text-white' : 'bg-[#0F172A] text-white'} active:scale-95">
+                      ${isSel ? 'Selected ✓' : 'Chunein'}
+                    </button>
+                  </div>
+                  <div class="mt-2.5 flex flex-wrap gap-1.5">
+                    ${tpl.fields.slice(0, 6).map(f => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${f.label}</span>`).join('')}
+                    ${tpl.fields.length > 6 ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-500">+${tpl.fields.length - 6} more</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Custom Voice/Quick Template Creator -->
+          <div class="card-soft p-4 space-y-2.5 border-dashed border-2 border-slate-300">
+            <h3 class="font-bold text-sm text-[#0F172A]">"Apna banao" — Custom Template</h3>
+            <p class="text-xs text-slate-500">Bolein ya likhein: "Mujhe customer name, kaam ka naam, quantity, rate aur advance chahiye"</p>
+            <div class="flex gap-2">
+              <input id="inp-custom-tpl" type="text" placeholder="Customer name, kaam, quantity, rate, advance" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 text-xs" />
+              <button id="btn-save-custom-tpl" type="button" class="px-3.5 py-2.5 rounded-xl bg-orange-600 text-white text-xs font-bold">Banayein</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 4: Main Voice Dashboard ---
+    function renderHome() {
+      const m = AnalyticsService.getMetrics();
+      const srSupported = SpeechRecognitionService.isSupported();
+      const tpl = getActiveTemplate();
+      return `
+        <div class="space-y-4">
+          <div class="px-1">
+            <h2 class="text-2xl font-extrabold text-[#0F172A]">Namaste ${appState.business.ownerName} ji!</h2>
+            <p class="text-sm text-slate-600">Main aapka hisaab sambhal lunga. <span class="text-xs font-semibold text-orange-700">(${tpl.name} template active)</span></p>
+          </div>
+
+          <!-- 4 Summary Cards -->
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-go="bills" class="card-soft p-4 text-left active:scale-95 transition">
+              <span class="text-xs font-semibold text-slate-500">Aaj ki total billing</span>
+              <div class="text-xl font-extrabold text-[#0F172A] mt-1">₹${m.todayBilling.toLocaleString('en-IN')}</div>
+            </button>
+            <button type="button" data-go="pending" class="card-soft p-4 text-left border-l-4 border-l-orange-500 active:scale-95 transition">
+              <span class="text-xs font-semibold text-orange-700">Total pending payments</span>
+              <div class="text-xl font-extrabold text-orange-600 mt-1">₹${m.totalPending.toLocaleString('en-IN')}</div>
+            </button>
+            <button type="button" data-go="customers" class="card-soft p-4 text-left active:scale-95 transition">
+              <span class="text-xs font-semibold text-slate-500">Total customers</span>
+              <div class="text-xl font-extrabold text-[#0F172A] mt-1">${m.totalCustomers}</div>
+            </button>
+            <button type="button" data-go="payments" class="card-soft p-4 text-left border-l-4 border-l-emerald-600 active:scale-95 transition">
+              <span class="text-xs font-semibold text-emerald-700">Aaj received payments</span>
+              <div class="text-xl font-extrabold text-emerald-700 mt-1">₹${m.todayReceived.toLocaleString('en-IN')}</div>
+            </button>
+          </div>
+
+          <!-- Center Giant Microphone -->
+          <div class="card-soft p-6 flex flex-col items-center text-center space-y-3">
+            <button id="home-mic-btn" type="button" class="w-32 h-32 rounded-full bg-[#0F172A] text-white flex flex-col items-center justify-center shadow-xl hover:bg-slate-800 active:scale-95 transition">
+              <i data-lucide="mic" class="w-11 h-11 mb-1"></i>
+              <span class="text-[11px] font-bold tracking-wider uppercase">BOLKAR BATAYEIN</span>
+            </button>
+
+            <div id="home-waveform" class="hidden flex items-center gap-1.5 h-6">
+              <span class="w-1.5 h-4 bg-orange-500 rounded-full wave-bar"></span>
+              <span class="w-1.5 h-6 bg-orange-600 rounded-full wave-bar" style="animation-delay:0.15s"></span>
+              <span class="w-1.5 h-5 bg-orange-500 rounded-full wave-bar" style="animation-delay:0.3s"></span>
+              <span class="w-1.5 h-6 bg-orange-600 rounded-full wave-bar" style="animation-delay:0.45s"></span>
+              <span class="w-1.5 h-4 bg-orange-500 rounded-full wave-bar" style="animation-delay:0.6s"></span>
+            </div>
+
+            <p class="text-sm font-medium text-slate-600">BolKaam se kuch bhi poochhein.</p>
+
+            ${!srSupported ? `
+              <div class="w-full p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-left">
+                Browser speech recognition is environment mein uplabdh nahi hai (Android Chrome par mic kaam karta hai). Neeche likhkar ya quick buttons se turant test karein:
+              </div>
+            ` : ''}
+
+            <!-- Text/Command Fallback Bar -->
+            <form id="voice-text-form" class="w-full flex gap-2 pt-1">
+              <input id="inp-voice-text" type="text" placeholder="Likhkar bol sakte hain (e.g. Verma ji ka kitna baaki hai?)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm active:scale-95">Bhejein</button>
+            </form>
+          </div>
+
+          <!-- Quick Try Hinglish Voice Commands -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Try BolKaam Commands (1-Tap)</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-quick-cmd="Naya bill banao" class="px-3 py-2 rounded-xl bg-orange-50 border border-orange-300 text-xs font-bold text-orange-900 active:scale-95">
+                "Naya bill banao" (Step-by-Step)
+              </button>
+              <button type="button" data-quick-cmd="Verma ji ke ghar sink ka pipe badla, 450 rupaye, do washer 100 rupaye, 300 jama, baaki 250, teen din baad yaad dilao." class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-orange-400 active:scale-95 text-left">
+                "Verma ji ke ghar sink ka pipe badla, 450 rupaye..."
+              </button>
+              <button type="button" data-quick-cmd="Kiska kitna baaki hai?" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-orange-400 active:scale-95">
+                "Kiska kitna baaki hai?"
+              </button>
+              <button type="button" data-quick-cmd="Verma ji ne 250 rupaye de diye." class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-orange-400 active:scale-95">
+                "Verma ji ne 250 rupaye de diye."
+              </button>
+              <button type="button" data-quick-cmd="Verma ji ka kitna baaki hai?" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-orange-400 active:scale-95">
+                "Verma ji ka kitna baaki hai?"
+              </button>
+              <button type="button" data-quick-cmd="Aaj kitni kamai hui?" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:border-orange-400 active:scale-95">
+                "Aaj kitni kamai hui?"
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 5: Voice-Based Bill Creation ---
+    function renderCreateBill() {
+      if (!draftBill) startBlankBill();
+      const b = draftBill;
+      const tpl = getActiveTemplate();
+      const calc = PaymentCalculator.compute(b.items, b.additionalCharges, b.discount, b.advanceReceived);
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-bold text-[#0F172A]">Naya Bill (${tpl.name})</h2>
+              <p class="text-xs text-slate-500">Bolkar sudhar karein ya details check karein</p>
+            </div>
+            <button type="button" onclick="startMicFlow()" class="px-3 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="mic" class="w-4 h-4"></i> Bolkar Sudharein
+            </button>
+          </div>
+
+          <div class="card-soft p-4 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Customer Name</label>
+                <input id="draft-cust-name" type="text" value="${b.customerName}" placeholder="e.g. Verma ji" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Phone (Optional)</label>
+                <input id="draft-cust-phone" type="tel" value="${b.customerPhone || ''}" placeholder="98XXXXXXXX" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-medium" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-600">Kaam / Items</label>
+                <button id="btn-add-draft-item" type="button" class="text-xs font-bold text-orange-600">+ Item Jodein</button>
+              </div>
+              ${b.items.map((it, i) => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <div class="flex gap-2">
+                    <input data-item-idx="${i}" data-item-field="name" type="text" value="${it.name}" placeholder="Item / Kaam" class="flex-1 px-2.5 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
+                    <input data-item-idx="${i}" data-item-field="totalPrice" type="number" value="${it.totalPrice}" placeholder="₹" class="w-24 px-2.5 py-2 rounded-lg border border-slate-300 text-sm font-bold bg-white text-right" />
+                  </div>
+                  ${it.quantity > 1 ? `
+                    <div class="flex items-center justify-between text-[11px] text-slate-600 px-1">
+                      <span>Qty: ${it.quantity} (₹${it.unitPrice} each)</span>
+                      <button type="button" data-toggle-each="${i}" class="text-orange-600 font-semibold underline">₹${it.totalPrice} har ek ka tha?</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Advance / Jama (₹)</label>
+                <input id="draft-advance" type="number" value="${b.advanceReceived}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-emerald-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Reminder Date</label>
+                <input id="draft-rem-date" type="date" value="${b.reminderDate || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-900 text-white space-y-1.5">
+              <div class="flex justify-between text-xs text-slate-300"><span>Subtotal</span><span>₹${calc.subtotal}</span></div>
+              <div class="flex justify-between text-xs text-emerald-300"><span>Advance Received</span><span>- ₹${calc.paid}</span></div>
+              <div class="flex justify-between text-base font-extrabold border-t border-slate-700 pt-1.5"><span>Remaining Balance</span><span class="text-orange-400">₹${calc.remaining}</span></div>
+              ${calc.overpayment > 0 ? `<p class="text-xs text-amber-300">Overpayment: ₹${calc.overpayment} extra advance</p>` : ''}
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+              <button id="btn-save-draft-bill" type="button" class="flex-1 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base active:scale-95 transition">
+                Haan, sahi hai (Save)
+              </button>
+              <button id="btn-reset-draft-bill" type="button" class="px-4 py-3.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm active:scale-95 transition">
+                Dobara
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 6A: Bills List ---
+    function renderBillsList() {
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-[#0F172A]">Sabhi Bills (${appState.bills.length})</h2>
+            <button id="btn-new-bill-nav" type="button" class="px-3.5 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold">+ Naya Bill</button>
+          </div>
+          <div class="space-y-3">
+            ${appState.bills.map(bill => {
+              const cust = appState.customers.find(c => c.id === bill.customerId);
+              const badge = bill.status === 'paid'
+                ? 'bg-emerald-100 text-emerald-800'
+                : bill.status === 'overdue'
+                  ? 'bg-red-100 text-red-800'
+                  : 'bg-orange-100 text-orange-800';
+              const statusTxt = bill.status === 'paid' ? 'Paid' : bill.status === 'overdue' ? 'Overdue' : 'Partially Paid';
+              return `
+                <div data-open-bill="${bill.id}" class="card-soft p-4 cursor-pointer hover:border-orange-300 transition">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="text-xs font-bold text-slate-400">${bill.invoiceNumber} • ${bill.billDate}</span>
+                      <h3 class="font-bold text-base text-[#0F172A]">${cust?.name || 'Customer'}</h3>
+                      <p class="text-xs text-slate-500 truncate max-w-[210px]">${bill.workDescription}</p>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-base font-extrabold text-[#0F172A]">₹${bill.totalAmount}</div>
+                      <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${badge} mt-1">${statusTxt}</span>
+                      ${bill.remainingAmount > 0 ? `<div class="text-xs font-bold text-orange-600 mt-0.5">Baaki: ₹${bill.remainingAmount}</div>` : ''}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 6B: Generated Invoice Preview ---
+    function renderInvoicePreview() {
+      const bill = appState.bills.find(b => b.id === selectedBillId) || appState.bills[0];
+      if (!bill) return `<div class="card-soft p-6 text-center text-sm text-slate-500">Abhi koi bill nahi hai.</div>`;
+      const cust = appState.customers.find(c => c.id === bill.customerId);
+      const b = appState.business;
+      const statusLabel = bill.status === 'paid' ? 'Paid' : bill.status === 'overdue' ? 'Overdue' : 'Partially Paid';
+      const statusClass = bill.status === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-800';
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" data-go="bills" class="text-sm font-bold text-slate-600 flex items-center gap-1">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i> Sabhi Bills
+            </button>
+            <div class="flex gap-2">
+              <button id="btn-download-pdf" type="button" class="px-3 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> PDF
+              </button>
+              <button id="btn-share-bill" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="share-2" class="w-4 h-4"></i> Share
+              </button>
+            </div>
+          </div>
+
+          <div class="card-soft p-5 space-y-4 border-t-4 border-t-[#0F172A]">
+            <div class="flex justify-between items-start border-b border-slate-200 pb-3">
+              <div>
+                <h2 class="text-lg font-extrabold uppercase tracking-wide text-[#0F172A]">${b.name}</h2>
+                <p class="text-xs text-slate-500">${b.address} ${b.phone ? '• ' + b.phone : ''}</p>
+              </div>
+              <div class="text-right">
+                <span class="text-xs font-bold text-slate-400">INVOICE</span>
+                <div class="font-extrabold text-sm text-[#0F172A]">${bill.invoiceNumber}</div>
+              </div>
+            </div>
+
+            <div class="flex justify-between text-xs">
+              <div>
+                <span class="text-slate-400 font-semibold">Customer:</span>
+                <div class="font-bold text-sm text-[#0F172A]">${cust?.name || 'Customer'}</div>
+                ${cust?.phone ? `<div class="text-slate-500">${cust.phone}</div>` : ''}
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 font-semibold">Date:</span>
+                <div class="font-bold text-slate-700">${bill.billDate}</div>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${statusClass}">${statusLabel}</span>
+              </div>
+            </div>
+
+            <div class="border-t border-b border-slate-200 py-3 space-y-2">
+              ${bill.items.map(it => `
+                <div class="flex justify-between text-sm">
+                  <span class="text-slate-700">${it.name} ${it.quantity > 1 ? `(x${it.quantity})` : ''}</span>
+                  <span class="font-bold text-[#0F172A]">₹${it.totalPrice}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-1.5 text-sm">
+              <div class="flex justify-between text-slate-600"><span>Subtotal</span><span>₹${bill.subtotal}</span></div>
+              <div class="flex justify-between text-emerald-700 font-semibold"><span>Advance / Paid</span><span>₹${bill.paidAmount}</span></div>
+              <div class="flex justify-between text-base font-extrabold text-[#0F172A] pt-1 border-t border-slate-100">
+                <span>Remaining Balance</span>
+                <span class="${bill.remainingAmount > 0 ? 'text-orange-600' : 'text-emerald-700'}">₹${bill.remainingAmount}</span>
+              </div>
+              ${bill.dueDate && bill.remainingAmount > 0 ? `<p class="text-xs text-slate-500 pt-1">Reminder Date: ${bill.dueDate}</p>` : ''}
+            </div>
+
+            ${bill.remainingAmount > 0 ? `
+              <button type="button" data-quick-pay-cust="${cust.id}" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm active:scale-95 transition">
+                Payment Record Karein (₹${bill.remainingAmount} baaki)
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 7: Customer Ledger ---
+    function renderCustomers() {
+      const summaries = CustomerLedger.getAllSummaries();
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-[#0F172A]">Customers (${summaries.length})</h2>
+            <button id="btn-add-cust-modal" type="button" class="px-3 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-bold">+ Add Customer</button>
+          </div>
+          <div class="space-y-3">
+            ${summaries.map(s => {
+              const badge = s.status === 'paid'
+                ? 'bg-emerald-100 text-emerald-800'
+                : s.status === 'overdue'
+                  ? 'bg-red-100 text-red-800'
+                  : 'bg-orange-100 text-orange-800';
+              const statusTxt = s.status === 'paid' ? 'Paid' : s.status === 'overdue' ? 'Overdue' : 'Partially Paid';
+              return `
+                <div data-cust-card="${s.customer.id}" class="card-soft p-4 cursor-pointer hover:border-orange-300 transition">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h3 class="font-bold text-base text-[#0F172A]">${s.customer.name}</h3>
+                      <p class="text-xs text-slate-500">${s.customer.phone || 'Phone nahi diya'} • ${s.bills.length} bills</p>
+                    </div>
+                    <div class="text-right">
+                      <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badge}">${statusTxt}</span>
+                      <div class="text-base font-extrabold mt-1 ${s.pendingAmount > 0 ? 'text-orange-600' : 'text-emerald-700'}">
+                        ${s.pendingAmount > 0 ? '₹' + s.pendingAmount + ' baaki' : '₹0 baaki'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 8: Pending Payments ---
+    function renderPending() {
+      const list = CustomerLedger.getAllSummaries().filter(s => s.pendingAmount > 0).sort((a, b) => b.pendingAmount - a.pendingAmount);
+      const total = list.reduce((s, x) => s + x.pendingAmount, 0);
+      return `
+        <div class="space-y-4">
+          <div class="card-soft p-4 bg-orange-50 border-orange-200 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-orange-800 uppercase">Total Pending</span>
+              <div class="text-2xl font-extrabold text-orange-700">₹${total.toLocaleString('en-IN')}</div>
+            </div>
+            <span class="text-xs font-semibold text-orange-800">${list.length} Customers</span>
+          </div>
+          <div class="space-y-3">
+            ${list.length ? list.map(s => `
+              <div class="card-soft p-4 flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="font-bold text-base text-[#0F172A]">${s.customer.name}</h3>
+                  <p class="text-xs text-slate-500">Total Bill: ₹${s.totalBilled} • Mila: ₹${s.totalReceived}</p>
+                  <div class="text-sm font-extrabold text-orange-600 mt-0.5">Baaki: ₹${s.pendingAmount}</div>
+                </div>
+                <button type="button" data-quick-pay-cust="${s.customer.id}" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 active:scale-95">
+                  Paise Mile
+                </button>
+              </div>
+            `).join('') : `<div class="card-soft p-6 text-center text-sm text-slate-500">Sabhi payments mil chuke hain!</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 9: Payment History ---
+    function renderPayments() {
+      return `
+        <div class="space-y-4">
+          <h2 class="text-xl font-bold text-[#0F172A]">Payment History (${appState.payments.length})</h2>
+          <div class="space-y-2.5">
+            ${appState.payments.map(p => {
+              const cust = appState.customers.find(c => c.id === p.customerId);
+              return `
+                <div class="card-soft p-4 flex items-center justify-between">
+                  <div>
+                    <h3 class="font-bold text-sm text-[#0F172A]">${cust?.name || 'Customer'}</h3>
+                    <p class="text-xs text-slate-500">${p.date} • ${p.mode.toUpperCase()} • ${p.note || ''}</p>
+                  </div>
+                  <div class="text-base font-extrabold text-emerald-700">+ ₹${p.amount}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 10: Reminder Management ---
+    function renderReminders() {
+      const filters = [
+        { id: 'all', label: 'Sabhi' },
+        { id: 'today', label: 'Today' },
+        { id: 'upcoming', label: 'Upcoming' },
+        { id: 'overdue', label: 'Overdue' },
+        { id: 'sent', label: 'Sent' },
+        { id: 'failed', label: 'Failed' },
+      ];
+      const list = appState.reminders.filter(r => reminderFilter === 'all' ? r.status !== 'cancelled' : r.status === reminderFilter);
+      return `
+        <div class="space-y-4">
+          <div>
+            <h2 class="text-xl font-bold text-[#0F172A]">Payment Reminders</h2>
+            <p class="text-xs text-slate-500">Simulated SMS Service (Owner approval zaroori hai)</p>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${filters.map(f => `
+              <button type="button" data-rem-filter="${f.id}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 ${reminderFilter === f.id ? 'bg-[#0F172A] text-white' : 'bg-white border border-slate-200 text-slate-600'}">
+                ${f.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3">
+            ${list.length ? list.map(r => {
+              const cust = appState.customers.find(c => c.id === r.customerId);
+              const badgeColor = r.status === 'sent' ? 'bg-emerald-100 text-emerald-800'
+                : r.status === 'overdue' || r.status === 'failed' ? 'bg-red-100 text-red-800'
+                : r.status === 'today' ? 'bg-orange-100 text-orange-800'
+                : 'bg-slate-100 text-slate-700';
+              return `
+                <div class="card-soft p-4 space-y-2.5">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="font-bold text-base text-[#0F172A]">${cust?.name || 'Customer'}</h3>
+                      <p class="text-xs text-slate-500">${cust?.phone || 'No phone'} • Date: ${r.scheduledDate}</p>
+                    </div>
+                    <div class="text-right">
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full uppercase ${badgeColor}">${r.status}</span>
+                      <div class="text-sm font-extrabold text-orange-600 mt-1">₹${r.pendingAmount}</div>
+                    </div>
+                  </div>
+
+                  <pre class="text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-200 whitespace-pre-wrap font-sans text-slate-700">${r.message}</pre>
+
+                  ${!['sent', 'cancelled'].includes(r.status) ? `
+                    <div class="flex items-center justify-between gap-2 pt-1">
+                      <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input type="checkbox" data-rem-approve="${r.id}" ${r.ownerApproved ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded" />
+                        Owner Approved
+                      </label>
+                      <div class="flex gap-1.5">
+                        <button type="button" data-rem-send="${r.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold active:scale-95">
+                          Send SMS (Demo)
+                        </button>
+                        <button type="button" data-rem-cancel="${r.id}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ` : r.status === 'sent' ? `<p class="text-[11px] text-emerald-700 font-semibold">✓ Simulated SMS logged (${r.sentAt ? r.sentAt.slice(0,10) : 'today'})</p>` : ''}
+                </div>
+              `;
+            }).join('') : `<div class="card-soft p-6 text-center text-sm text-slate-500">Is category mein koi reminder nahi hai.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Screen 11: Business Analytics ---
+    function renderAnalytics() {
+      const m = AnalyticsService.getMetrics();
+      return `
+        <div class="space-y-4">
+          <h2 class="text-xl font-bold text-[#0F172A]">Business Report</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card-soft p-3.5">
+              <span class="text-xs text-slate-500 font-semibold">Monthly Revenue</span>
+              <div class="text-lg font-extrabold text-[#0F172A] mt-0.5">₹${m.monthlyRevenue.toLocaleString('en-IN')}</div>
+            </div>
+            <div class="card-soft p-3.5">
+              <span class="text-xs text-emerald-700 font-semibold">Monthly Collections</span>
+              <div class="text-lg font-extrabold text-emerald-700 mt-0.5">₹${m.monthlyCollections.toLocaleString('en-IN')}</div>
+            </div>
+            <div class="card-soft p-3.5">
+              <span class="text-xs text-slate-500 font-semibold">Completed Jobs</span>
+              <div class="text-lg font-extrabold text-[#0F172A] mt-0.5">${m.completedJobs}</div>
+            </div>
+            <div class="card-soft p-3.5">
+              <span class="text-xs text-orange-700 font-semibold">Pending Invoices</span>
+              <div class="text-lg font-extrabold text-orange-600 mt-0.5">${m.pendingInvoices}</div>
+            </div>
+          </div>
+
+          <div class="card-soft p-4">
+            <h3 class="text-sm font-bold text-[#0F172A] mb-2">Customer-wise Billed vs Pending</h3>
+            <div class="relative h-64">
+              <canvas id="chart-revenue"></canvas>
+            </div>
+          </div>
+
+          <div class="card-soft p-4">
+            <h3 class="text-sm font-bold text-[#0F172A] mb-2">Collection Ratio</h3>
+            <div class="relative h-52">
+              <canvas id="chart-status"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAnalyticsCharts() {
+      if (typeof Chart === 'undefined') return;
+      const summaries = CustomerLedger.getAllSummaries();
+      const ctx1 = document.getElementById('chart-revenue');
+      const ctx2 = document.getElementById('chart-status');
+      if (activeChart) activeChart.destroy();
+      if (activeChart2) activeChart2.destroy();
+
+      if (ctx1) {
+        activeChart = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: summaries.map(s => s.customer.name),
+            datasets: [
+              { label: 'Received (₹)', data: summaries.map(s => s.totalReceived), backgroundColor: '#15803D', borderRadius: 6 },
+              { label: 'Pending (₹)', data: summaries.map(s => s.pendingAmount), backgroundColor: '#EA580C', borderRadius: 6 },
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true } } }
+        });
+      }
+
+      if (ctx2) {
+        const totalRec = summaries.reduce((s, x) => s + x.totalReceived, 0);
+        const totalPen = summaries.reduce((s, x) => s + x.pendingAmount, 0);
+        activeChart2 = new Chart(ctx2, {
+          type: 'doughnut',
+          data: {
+            labels: ['Received', 'Pending'],
+            datasets: [{ data: [totalRec, totalPen], backgroundColor: ['#15803D', '#EA580C'], borderWidth: 0 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    // --- Screen 12: Settings & More Menu ---
+    function renderMore() {
+      return `
+        <div class="space-y-3">
+          <h2 class="text-xl font-bold text-[#0F172A]">More Options</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" data-go="pending" class="card-soft p-4 text-left space-y-1.5 active:scale-95">
+              <i data-lucide="clock" class="w-6 h-6 text-orange-600"></i>
+              <div class="font-bold text-sm">Pending Payments</div>
+            </button>
+            <button type="button" data-go="payments" class="card-soft p-4 text-left space-y-1.5 active:scale-95">
+              <i data-lucide="indian-rupee" class="w-6 h-6 text-emerald-700"></i>
+              <div class="font-bold text-sm">Payment History</div>
+            </button>
+            <button type="button" data-go="analytics" class="card-soft p-4 text-left space-y-1.5 active:scale-95">
+              <i data-lucide="bar-chart-2" class="w-6 h-6 text-[#0F172A]"></i>
+              <div class="font-bold text-sm">Business Report</div>
+            </button>
+            <button type="button" data-go="templates" class="card-soft p-4 text-left space-y-1.5 active:scale-95">
+              <i data-lucide="layout-template" class="w-6 h-6 text-orange-600"></i>
+              <div class="font-bold text-sm">Bill Templates</div>
+            </button>
+            <button type="button" data-go="setup" class="card-soft p-4 text-left space-y-1.5 active:scale-95">
+              <i data-lucide="store" class="w-6 h-6 text-[#0F172A]"></i>
+              <div class="font-bold text-sm">Business Profile</div>
+            </button>
+            <button type="button" data-go="settings" class="card-soft p-4 text-left space-y-1.5 active:scale-95">
+              <i data-lucide="settings" class="w-6 h-6 text-slate-700"></i>
+              <div class="font-bold text-sm">Settings & Demo</div>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <div class="space-y-4">
+          <h2 class="text-xl font-bold text-[#0F172A]">Settings</h2>
+          <div class="card-soft p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm">Voice Spoken Replies (TTS)</div>
+                <div class="text-xs text-slate-500">BolKaam bolkar jawab dega</div>
+              </div>
+              <button id="btn-settings-tts" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold ${appState.ttsEnabled ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                ${appState.ttsEnabled ? 'ON' : 'OFF'}
+              </button>
+            </div>
+            <hr class="border-slate-100" />
+            <div>
+              <div class="font-bold text-sm">SMS Provider Mode</div>
+              <div class="text-xs text-slate-500">Abhi <strong>Simulated SMS Provider</strong> active hai. Real SMS ke liye backend mein MSG91 ya Twilio API keys configure karein.</div>
+            </div>
+            <hr class="border-slate-100" />
+            <div class="flex gap-2">
+              <button id="btn-reset-demo" type="button" class="flex-1 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs">
+                Reset Demo Data
+              </button>
+              <button id="btn-open-setup" type="button" class="flex-1 py-3 rounded-xl bg-[#0F172A] text-white font-bold text-xs">
+                Edit Business Profile
+              </button>
+            </div>
+          </div>
+
+          <div class="card-soft p-4 space-y-2">
+            <h3 class="font-bold text-sm text-[#0F172A]">Recent Voice Interaction Logs (${appState.voiceLogs.length})</h3>
+            ${appState.voiceLogs.length ? appState.voiceLogs.slice(0, 6).map(l => `
+              <div class="text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
+                <div class="font-semibold text-slate-800">"${l.transcript}" <span class="text-[10px] text-orange-600 font-bold">[${l.intent}]</span></div>
+                <div class="text-slate-500 mt-0.5">${l.reply}</div>
+              </div>
+            `).join('') : `<p class="text-xs text-slate-400">Abhi koi voice log nahi hai.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. MODALS & PDF EXPORT
+    // =========================================================================
+    function openCustomerModal(customerId) {
+      const s = CustomerLedger.getSummary(customerId);
+      if (!s.customer) return;
+      const html = `
+        <div class="space-y-3">
+          <div class="p-3 rounded-2xl bg-slate-50 flex justify-between items-center">
+            <div>
+              <div class="text-xs text-slate-500">Total Billed: ₹${s.totalBilled} • Paid: ₹${s.totalReceived}</div>
+              <div class="text-lg font-extrabold ${s.pendingAmount > 0 ? 'text-orange-600' : 'text-emerald-700'}">Pending: ₹${s.pendingAmount}</div>
+            </div>
+            ${s.pendingAmount > 0 ? `<button type="button" onclick="closeModal(); openQuickPayModal('${s.customer.id}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Paise Mile</button>` : ''}
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase text-slate-500 mb-1.5">Invoices (${s.bills.length})</h4>
+            <div class="space-y-1.5">
+              ${s.bills.map(b => `
+                <div class="p-2.5 rounded-xl border border-slate-200 flex justify-between text-xs cursor-pointer hover:bg-slate-50" onclick="selectedBillId='${b.id}'; closeModal(); navigate('invoice-preview');">
+                  <div><span class="font-bold">${b.invoiceNumber}</span> • ${b.billDate}<div class="text-slate-500">${b.workDescription}</div></div>
+                  <div class="text-right font-bold">₹${b.totalAmount}<div class="${b.remainingAmount>0?'text-orange-600':'text-emerald-700'}">Baaki: ₹${b.remainingAmount}</div></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold uppercase text-slate-500 mb-1.5">Payments (${s.payments.length})</h4>
+            <div class="space-y-1">
+              ${s.payments.map(p => `<div class="text-xs flex justify-between py-1 border-b border-slate-100"><span>${p.date} (${p.mode})</span><span class="font-bold text-emerald-700">+₹${p.amount}</span></div>`).join('') || '<p class="text-xs text-slate-400">No payments yet.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+      openModal(s.customer.name, html);
+    }
+
+    function openQuickPayModal(customerId) {
+      const s = CustomerLedger.getSummary(customerId);
+      if (!s.customer) return;
+      const html = `
+        <form id="quick-pay-form" class="space-y-3">
+          <p class="text-sm text-slate-600">Current Pending: <strong class="text-orange-600">₹${s.pendingAmount}</strong></p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amount Received (₹)</label>
+            <input id="qp-amount" type="number" value="${s.pendingAmount}" min="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-base font-bold" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Payment Mode</label>
+            <select id="qp-mode" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="cash">Cash</option>
+              <option value="upi">UPI</option>
+              <option value="bank">Bank Transfer</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">Confirm & Save Payment</button>
+        </form>
+      `;
+      openModal(`Payment from ${s.customer.name}`, html);
+      document.getElementById('quick-pay-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = parseFloat(document.getElementById('qp-amount').value);
+        const mode = document.getElementById('qp-mode').value;
+        if (!amt || amt <= 0) return;
+        recordPaymentInDB(customerId, amt, mode, 'Manual payment');
+        closeModal();
+        const after = CustomerLedger.getSummary(customerId).pendingAmount;
+        speakAndLog(`${s.customer.name} ka ${amt} rupaye ka payment mil gaya. Ab ${after} rupaye baaki hain.`, '', 'RECORD_PAYMENT');
+        showToast('Payment saved!');
+        render();
+      });
+    }
+
+    function exportInvoicePDF(bill) {
+      if (!window.jspdf?.jsPDF) {
+        showToast('PDF library load nahi hui.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const cust = appState.customers.find(c => c.id === bill.customerId);
+      doc.setFontSize(18);
+      doc.text(appState.business.name.toUpperCase(), 14, 20);
+      doc.setFontSize(10);
+      doc.text(`${appState.business.address} | ${appState.business.phone || ''}`, 14, 27);
+      doc.text(`INVOICE: ${bill.invoiceNumber}   DATE: ${bill.billDate}`, 14, 36);
+      doc.text(`Customer: ${cust?.name || 'Customer'} (${cust?.phone || '-'})`, 14, 43);
+      doc.line(14, 48, 196, 48);
+      let y = 56;
+      bill.items.forEach(it => {
+        doc.text(`${it.name} (x${it.quantity})`, 14, y);
+        doc.text(`Rs. ${it.totalPrice}`, 196, y, { align: 'right' });
+        y += 8;
+      });
+      doc.line(14, y, 196, y);
+      y += 8;
+      doc.text(`Subtotal: Rs. ${bill.subtotal}`, 196, y, { align: 'right' }); y += 7;
+      doc.text(`Advance / Paid: Rs. ${bill.paidAmount}`, 196, y, { align: 'right' }); y += 7;
+      doc.setFontSize(12);
+      doc.text(`Remaining Balance: Rs. ${bill.remainingAmount}`, 196, y, { align: 'right' });
+      doc.save(`${bill.invoiceNumber}.pdf`);
+      showToast(`${bill.invoiceNumber}.pdf download ho gaya!`);
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDING
+    // =========================================================================
+    function bindDynamicEvents() {
+      // Onboarding
+      document.querySelectorAll('[data-onboard-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.business.selectedTemplateId = btn.getAttribute('data-onboard-cat');
+          appState.business.category = appState.business.selectedTemplateId.replace('tpl_', '');
+          persistState(appState);
+          render();
+        });
+      });
+      document.getElementById('btn-onboard-start')?.addEventListener('click', () => {
+        appState.onboarded = true;
+        appState.business.isDemo = false;
+        persistState(appState);
+        navigate('setup');
+        SpeechSynthesisService.speak('Aapki dukaan ya business ka naam kya hai?');
+      });
+      document.getElementById('btn-onboard-demo')?.addEventListener('click', () => {
+        appState = buildDemoState(true);
+        persistState(appState);
+        navigate('home');
+        SpeechSynthesisService.speak(`Namaste ${appState.business.ownerName} ji! Aaj kya kaam hai?`);
+      });
+
+      // Setup form
+      document.getElementById('setup-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        appState.business.name = document.getElementById('inp-biz-name').value.trim() || 'My Business';
+        appState.business.ownerName = document.getElementById('inp-owner-name').value.trim() || 'Owner';
+        appState.business.category = document.getElementById('inp-biz-cat').value;
+        appState.business.address = document.getElementById('inp-biz-addr').value.trim();
+        appState.business.phone = document.getElementById('inp-biz-phone').value.trim();
+        appState.onboarded = true;
+        persistState(appState);
+        navigate('templates');
+        showToast('Business profile save ho gaya!');
+      });
+
+      // Templates
+      document.querySelectorAll('[data-select-tpl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.business.selectedTemplateId = btn.getAttribute('data-select-tpl');
+          persistState(appState);
+          const tpl = getActiveTemplate();
+          showToast(`${tpl.name} template select ho gaya`);
+          render();
+        });
+      });
+      document.getElementById('btn-read-templates')?.addEventListener('click', () => {
+        const text = appState.templates.map((t, i) => `${i + 1}: ${t.name}`).join('. ') + '. Pehla, doosra, teesra, chautha ya paanchwa wala boliye, ya apna banao boliye.';
+        SpeechSynthesisService.speak(text);
+      });
+      document.getElementById('btn-save-custom-tpl')?.addEventListener('click', () => {
+        const val = document.getElementById('inp-custom-tpl').value.trim();
+        if (!val) return;
+        handleVoiceCommand('Mujhe ' + val + ' chahiye');
+      });
+
+      // Home
+      document.getElementById('home-mic-btn')?.addEventListener('click', startMicFlow);
+      document.getElementById('voice-text-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('inp-voice-text');
+        const val = inp.value.trim();
+        if (val) {
+          lastInputUsedMic = false;
+          inp.value = '';
+          handleVoiceCommand(val);
+        }
+      });
+      document.querySelectorAll('[data-quick-cmd]').forEach(btn => {
+        btn.addEventListener('click', () => handleVoiceCommand(btn.getAttribute('data-quick-cmd')));
+      });
+
+      // Generic navigation buttons
+      document.querySelectorAll('[data-go]').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.getAttribute('data-go')));
+      });
+
+      // Create Bill
+      document.getElementById('draft-cust-name')?.addEventListener('input', (e) => { draftBill.customerName = e.target.value; });
+      document.getElementById('draft-cust-phone')?.addEventListener('input', (e) => { draftBill.customerPhone = e.target.value; });
+      document.getElementById('draft-advance')?.addEventListener('input', (e) => { draftBill.advanceReceived = parseFloat(e.target.value) || 0; render(); });
+      document.getElementById('draft-rem-date')?.addEventListener('change', (e) => { draftBill.reminderDate = e.target.value; });
+      document.querySelectorAll('[data-item-idx]').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const idx = parseInt(inp.getAttribute('data-item-idx'), 10);
+          const field = inp.getAttribute('data-item-field');
+          if (field === 'totalPrice') {
+            draftBill.items[idx].totalPrice = parseFloat(e.target.value) || 0;
+            render();
+          } else {
+            draftBill.items[idx][field] = e.target.value;
+          }
+        });
+      });
+      document.querySelectorAll('[data-toggle-each]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-toggle-each'), 10);
+          const it = draftBill.items[idx];
+          it.unitPrice = it.totalPrice;
+          it.totalPrice = it.unitPrice * it.quantity;
+          render();
+        });
+      });
+      document.getElementById('btn-add-draft-item')?.addEventListener('click', () => {
+        draftBill.items.push({ name: '', quantity: 1, unitPrice: 0, totalPrice: 0, type: 'material' });
+        render();
+      });
+      document.getElementById('btn-save-draft-bill')?.addEventListener('click', () => {
+        if (!draftBill.customerName.trim()) { showToast('Customer ka naam daalein'); return; }
+        saveDraftBillToDB(draftBill);
+        const name = draftBill.customerName;
+        draftBill = null;
+        pendingAction = null;
+        navigate('invoice-preview');
+        speakAndLog(`${name} ka bill save ho gaya hai.`, '', 'CONFIRM_BILL');
+        showToast('Bill save ho gaya!');
+      });
+      document.getElementById('btn-reset-draft-bill')?.addEventListener('click', () => {
+        startBlankBill();
+        render();
+      });
+
+      // Bills & Invoice
+      document.getElementById('btn-new-bill-nav')?.addEventListener('click', () => { startBlankBill(); navigate('create-bill'); });
+      document.querySelectorAll('[data-open-bill]').forEach(card => {
+        card.addEventListener('click', () => { selectedBillId = card.getAttribute('data-open-bill'); navigate('invoice-preview'); });
+      });
+      document.getElementById('btn-download-pdf')?.addEventListener('click', () => {
+        const bill = appState.bills.find(b => b.id === selectedBillId) || appState.bills[0];
+        if (bill) exportInvoicePDF(bill);
+      });
+      document.getElementById('btn-share-bill')?.addEventListener('click', () => {
+        const bill = appState.bills.find(b => b.id === selectedBillId) || appState.bills[0];
+        if (!bill) return;
+        const cust = appState.customers.find(c => c.id === bill.customerId);
+        const msg = `${appState.business.name}\nInvoice ${bill.invoiceNumber}\nCustomer: ${cust?.name}\nTotal: ₹${bill.totalAmount}\nPaid: ₹${bill.paidAmount}\nRemaining: ₹${bill.remainingAmount}`;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = msg;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Invoice details copy ho gayi!');
+        } catch (e) { showToast('Share ready'); }
+      });
+
+      // Customers & Quick Pay
+      document.querySelectorAll('[data-cust-card]').forEach(c => {
+        c.addEventListener('click', () => openCustomerModal(c.getAttribute('data-cust-card')));
+      });
+      document.querySelectorAll('[data-quick-pay-cust]').forEach(b => {
+        b.addEventListener('click', () => openQuickPayModal(b.getAttribute('data-quick-pay-cust')));
+      });
+      document.getElementById('btn-add-cust-modal')?.addEventListener('click', () => {
+        openModal('Naya Customer', `
+          <form id="add-cust-form" class="space-y-3">
+            <input id="nc-name" type="text" placeholder="Customer Name (e.g. Tiwari ji)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" required />
+            <input id="nc-phone" type="tel" placeholder="Phone Number" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <button type="submit" class="w-full py-3 rounded-xl bg-[#0F172A] text-white font-bold text-sm">Save Customer</button>
+          </form>
+        `);
+        document.getElementById('add-cust-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          getOrCreateCustomer(document.getElementById('nc-name').value, document.getElementById('nc-phone').value);
+          persistState(appState);
+          closeModal();
+          render();
+        });
+      });
+
+      // Reminders
+      document.querySelectorAll('[data-rem-filter]').forEach(b => {
+        b.addEventListener('click', () => { reminderFilter = b.getAttribute('data-rem-filter'); render(); });
+      });
+      document.querySelectorAll('[data-rem-approve]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const r = appState.reminders.find(x => x.id === chk.getAttribute('data-rem-approve'));
+          if (r) { r.ownerApproved = chk.checked; persistState(appState); }
+        });
+      });
+      document.querySelectorAll('[data-rem-send]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const res = SMSService.sendSimulated(btn.getAttribute('data-rem-send'));
+          if (!res.ok) showToast(res.error);
+          else showToast('Simulated SMS bhej diya gaya!');
+          render();
+        });
+      });
+      document.querySelectorAll('[data-rem-cancel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = appState.reminders.find(x => x.id === btn.getAttribute('data-rem-cancel'));
+          if (r) { r.status = 'cancelled'; persistState(appState); render(); showToast('Reminder cancel ho gaya'); }
+        });
+      });
+
+      // Settings
+      document.getElementById('btn-settings-tts')?.addEventListener('click', () => {
+        appState.ttsEnabled = !appState.ttsEnabled;
+        persistState(appState);
+        render();
+      });
+      document.getElementById('btn-reset-demo')?.addEventListener('click', () => {
+        appState = buildDemoState(true);
+        persistState(appState);
+        showToast('Demo data reset ho gaya!');
+        navigate('home');
+      });
+      document.getElementById('btn-open-setup')?.addEventListener('click', () => navigate('setup'));
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    document.getElementById('btn-header-mic').addEventListener('click', startMicFlow);
+    document.getElementById('btn-tts-toggle').addEventListener('click', () => {
+      appState.ttsEnabled = !appState.ttsEnabled;
+      persistState(appState);
+      render();
+    });
+    document.getElementById('btn-close-banner').addEventListener('click', () => {
+      pendingAction = null;
+      billWizard = null;
+      SpeechRecognitionService.stop();
+      setVoiceState('idle', '', '', false);
+    });
+    document.getElementById('btn-confirm-yes').addEventListener('click', () => handleVoiceCommand('Haan, sahi hai'));
+    document.getElementById('btn-confirm-no').addEventListener('click', () => handleVoiceCommand('Nahi, dobara batayein'));
+    document.getElementById('btn-wiz-more').addEventListener('click', () => handleVoiceCommand('Ek item aur'));
+    document.getElementById('btn-wiz-done').addEventListener('click', () => handleVoiceCommand('Bas itna hi'));
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.getAttribute('data-nav')));
+    });
+
+    (async function init() {
+      const saved = await loadPersistedState();
+      if (saved) {
+        appState = saved;
+        currentView = appState.onboarded ? 'home' : 'onboarding';
+      } else {
+        appState = buildDemoState(false);
+        currentView = 'onboarding';
+      }
+      render();
+      if (currentView === 'home') {
+        SpeechSynthesisService.speak(`Namaste ${appState.business.ownerName} ji! Aaj kya kaam hai?`);
+      } else if (currentView === 'onboarding') {
+        SpeechSynthesisService.speak('Namaste! BolKaam mein aapka swagat hai. Ab apna hisaab rakhiye sirf bolkar.');
+      }
+    })();
+  </script>
+</body>
+</html>
